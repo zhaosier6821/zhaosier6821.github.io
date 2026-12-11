@@ -68,8 +68,8 @@ const defaultData={
  thoughts:[], readingNotes:[], dailySopHistory:{}, reviews:[],notes:[],settings:{supabaseUrl:'',supabaseKey:''}
 };
 let data=load();let page='home';let activeFilter='全部';
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');const merged={...structuredClone(defaultData),...saved};if(!saved.monthlyPlan){merged.monthlyPlan=structuredClone(defaultData.monthlyPlan);merged.weeklyTasks=structuredClone(defaultData.weeklyTasks);merged.monthlyTasks=structuredClone(defaultData.monthlyTasks);}if(!saved.thoughts)merged.thoughts=[];if(!saved.readingNotes)merged.readingNotes=[];if(!saved.dailySopHistory)merged.dailySopHistory={};merged.sop=(merged.sop||[]).filter(x=>x.id!==1);return merged}catch(e){return structuredClone(defaultData)}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');const merged={...structuredClone(defaultData),...saved};if(!saved.monthlyPlan){merged.monthlyPlan=structuredClone(defaultData.monthlyPlan);merged.weeklyTasks=structuredClone(defaultData.weeklyTasks);merged.monthlyTasks=structuredClone(defaultData.monthlyTasks);}if(!saved.thoughts)merged.thoughts=[];if(!saved.readingNotes)merged.readingNotes=[];if(!saved.dailySopHistory)merged.dailySopHistory={};merged.sop=(merged.sop||[]).filter(x=>x.id!==1);if(saved.sopActiveDate!==iso(today)){merged.sop=merged.sop.map(x=>({...x,done:false}));merged.sopActiveDate=iso(today)}return merged}catch(e){const fresh=structuredClone(defaultData);fresh.sop=fresh.sop.filter(x=>x.id!==1);fresh.sopActiveDate=iso(today);return fresh}}
+function save(){data.sopActiveDate=iso(today);localStorage.setItem(KEY,JSON.stringify(data));}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
 function head(k,title,sub,action=''){return '<header class="page-head"><div><div class="eyebrow">'+k+'</div><h2>'+title+'</h2><p>'+sub+'</p></div>'+action+'</header>'}
