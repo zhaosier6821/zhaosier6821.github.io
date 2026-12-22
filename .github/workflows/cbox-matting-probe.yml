@@ -1,0 +1,51 @@
+name: C-BOX Matting model probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cbox-matting-probe.yml','.github/cbox-matting/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [512, 768]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download pinned MIT model, verify and convert half precision to float32 for CPU WASM
+        run: |
+          mkdir -p probe
+          size=${{ matrix.size }}
+          curl --fail --location --retry 4 "https://huggingface.co/FixedSeed/lattice-vision/resolve/05b78163725b64f55203468f26117cffd2d0de0b/birefnet-lite-matting-${size}-fp16.onnx" -o probe/source.onnx
+          if [ "$size" = 512 ]; then sha=bf254b3b1449f4b39d2305ca43b577f3d98f097a21c84b9de35b8aebf4293fe2; else sha=5cd18865d2b548c41f2202b889af4240490cce72c63439691c66252fcad01176; fi
+          echo "$sha  probe/source.onnx" | sha256sum -c -
+          python -m pip install onnx==1.17.0 numpy==1.26.4 onnxruntime==1.22.0
+          python .github/cbox-matting/convert.py probe/source.onnx probe/model.onnx
+          python - <<'PY'
+          import onnxruntime as ort, numpy as np
+          opt=ort.SessionOptions();opt.intra_op_num_threads=2
+          s=ort.InferenceSession("probe/model.onnx",sess_options=opt,providers=["CPUExecutionProvider"])
+          i=s.get_inputs()[0];print(i.shape, i.type)
+          x=np.zeros(i.shape,dtype=np.float32)
+          y=s.run(None,{i.name:x})[0]
+          assert np.isfinite(y).all()
+          print("NATIVE CPU PROBE", y.shape, y.min(), y.max())
+          PY
+          curl --fail --location --retry 4 "https://huggingface.co/FixedSeed/lattice-vision/resolve/05b78163725b64f55203468f26117cffd2d0de0b/LICENSE-BiRefNet-MIT.txt" -o probe/LICENSE.txt
+          sha256sum probe/model.onnx > probe/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matting-${{ matrix.size }}-fp32-probe
+          path: |
+            probe/model.onnx
+            probe/LICENSE.txt
+            probe/SHA256.txt
+          compression-level: 1
+          retention-days: 3
