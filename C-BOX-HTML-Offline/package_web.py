@@ -3,14 +3,14 @@ import base64, hashlib, json, shutil, sys
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
-dist=ROOT/"dist"/"C-BOX_V4.2_HTML_Offline"
+dist=ROOT/"dist"/"C-BOX_V4.3_HTML_Offline"
 npm=Path(sys.argv[1]).resolve()
 model=Path(sys.argv[2]).resolve()
 DIST=npm/"dist"
 assert hashlib.file_digest(model.open("rb"),"sha256").hexdigest()=="1cb0fb360dadd15af77c639085d77a9df67db0c64315560c3de005f676345ac2", "model checksum mismatch"
 if dist.exists():shutil.rmtree(dist)
 assets=dist/"assets";assets.mkdir(parents=True)
-for file in ["index.html","ai.js","README.txt"]:shutil.copy2(ROOT/file,dist/file)
+for file in ["index.html","ai.js","edge.js","README.txt"]:shutil.copy2(ROOT/file,dist/file)
 ort=DIST/"ort.wasm.min.js"
 if ort.exists():
     glue=DIST/"ort-wasm-simd-threaded.mjs"

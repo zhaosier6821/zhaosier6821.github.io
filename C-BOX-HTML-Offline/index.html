@@ -2,14 +2,14 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#171914;font:14px/1.6 system-ui,"PingFang SC",sans-serif}header{display:flex;align-items:center;gap:14px;padding:16px 4%;background:#171914;color:white}strong{font-size:24px}strong:first-letter{color:#a7fb12}header span{color:#c3c9ba}main{max-width:1320px;margin:auto;padding:24px 4%}section,article,aside{background:white;border:1px solid #e3e8db;border-radius:13px;padding:20px;margin-bottom:16px;min-width:0}h2{font-size:17px;margin:0 0 12px}button,select,input{font:inherit;accent-color:#719d2b}button,select{background:white;border:1px solid #dce2d5;border-radius:8px;padding:8px 13px;cursor:pointer;color:#171914}button:hover{border-color:#92a96d}button:disabled{opacity:.5;cursor:not-allowed}.go{background:#a7fb12;border-color:transparent;font-weight:700}.on{background:#171914;color:white}.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.sub{color:#66705d;font-size:12px;margin:8px 0}.muted{color:#66705d}#drop{border:1px dashed #a8b79b;text-align:center;padding:34px;background:#fcfdf9;border-radius:12px}#status{font-weight:650;margin:12px 0}#log{white-space:pre-line;color:#91603a;font-size:13px}#work{display:grid;grid-template-columns:190px 1fr;gap:16px}#work[hidden]{display:none}#list button{display:block;width:100%;text-align:left;margin:6px 0}#previewArea{position:relative;width:min(100%,420px);margin:18px auto}#preview{display:block;width:100%;aspect-ratio:3/4;border:1px solid #e1e5dc;object-fit:contain}#grid{position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none}#grid.visible{display:grid}#grid div{border:1px solid #65774c99;display:grid;place-items:start;padding:6px;font-weight:750;color:#627448}#grid .chosen{background:#a7fb121b;color:#334d13}#timing{font-variant-numeric:tabular-nums;background:#f4f7ee;padding:10px;border-radius:8px}#warn{color:#66705d}details{margin:12px 0}#watchState{font-weight:650;margin-top:10px}@media(max-width:760px){#work{display:block}header{flex-wrap:wrap}}
 </style>
-<header><strong>C-BOX</strong><span>白底快速出图 · V4.2 HTML 离线版</span><div style="flex:1"></div><button id="reset">清空</button><button id="pack" class="go" disabled>批量导出 ZIP</button></header>
+<header><strong>C-BOX</strong><span>白底快速出图 · V4.3 HTML 离线版 · 清晰边缘</span><div style="flex:1"></div><button id="reset">清空</button><button id="pack" class="go" disabled>批量导出 ZIP</button></header>
 <main>
 <section><h2>拍摄工位设置</h2><div class="row"><label>拍摄方式 <select id="preset"><option value="auto">自动判断（默认）</option><option value="hang">白底挂拍（无人台）</option><option value="stand">人台照片（去底座）</option></select></label><button id="calibrate">导入空背景校准图</button><button id="clearref">取消校准</button><input hidden type="file" id="refinput" accept="image/*"><span id="refstate" class="muted">未校准（自动估计白底）</span></div><details><summary>高级设置</summary><label>背景色差阈值 <input id="sensitivity" type="range" min="4" max="24" value="9"> <b id="sensval">9</b></label><p class="sub">固定白底挂拍可选择拍一张空背景作为参考（机位、曝光、尺寸不变）。阈值越低越保留浅色边缘，也越可能保留阴影。改设置后重新导入照片。</p></details>
 <div class="row"><button id="src">选择相机保存目录</button><button id="dst">选择成图目录</button><button id="watch" class="go">开始监听</button><label><input type="checkbox" id="seq"> 按连续编号配对</label><label>首张正面序号 <input id="first" type="number" min="0" style="width:90px"></label></div><div id="watchState"></div><p class="sub">默认以货号＋正面/背面配对；连续编号必须严格正、背交替，并使用独立空文件夹，多拍或漏拍请停止重开批次。</p></section>
 <section id="drop"><h2>拖入正反面原图</h2><p class="muted">支持 JPG、PNG、WebP，按货号自动配对。</p><input hidden type="file" id="files" multiple accept="image/jpeg,image/png,image/webp"><button id="choose" class="go">选择照片</button><div id="status" aria-live="polite">等待照片 · 正在准备离线 AI 模型</div><div id="log"></div></section>
 <div id="work" hidden><aside><h2>已处理商品</h2><div id="list"></div></aside><article><div class="row"><h2 id="sku" style="margin:0;flex:1"></h2><button id="save">下载此图</button></div><p id="timing"></p><div class="row" id="tabs"></div><div id="previewArea"><img id="preview" alt="商品成图"><div id="grid"><div></div><div class="chosen">2</div><div></div><div class="chosen">3</div><div></div><div class="chosen">6</div><div></div><div></div><div></div></div></div><label><input id="showgrid" type="checkbox" checked> 正面显示九宫格参考线（不写入成图）</label><p id="warn"></p></article></div>
-<section><h2>出图规范</h2><p>使用本地分割模型对原始照片进行主体分割，生成透明度蒙版；内置 BiRefNet Lite 512；不调用在线 API。再由现有规则处理人台底座、支杆及外露人台，保留人台头部。正背面使用统一缩放倍率，最大化适配 1080 × 1440 安全区域，保持原始长宽比例，输出 1200 × 1600 白底。正面均分三行三列，根据轮廓侧缘变化与袖子末端自动选择上、中、下行格子；短袖可选上部两侧，背心、吊带、无袖连衣裙优先选领口/肩带、衣身及下摆。裤装与半身裙按腰部、裤脚或裙身及下摆实际所在格子选取。最终使用原始照片像素进行合成与裁切。</p><p class="sub">模型与运行环境已内置，启动和处理均无需联网。建议使用固定白底、固定曝光，衣物与背景保持一定距离。人台底座、支杆仍使用现有规则二次清理，复杂底座或衣摆重叠需抽查。所有照片均在本机处理，不上传第三方服务器。</p></section>
-</main><script src="ai.js"></script><script>
+<section><h2>出图规范</h2><p>使用本地分割模型对原始照片进行主体分割，生成透明度蒙版；内置 BiRefNet Lite 512；按原图色差细化轮廓，正背图及局部图分别进行像素级边缘清理，不使用整体羽化；不调用在线 API。再由现有规则处理人台底座、支杆及外露人台，保留人台头部。正背面使用统一缩放倍率，最大化适配 1080 × 1440 安全区域，保持原始长宽比例，输出 1200 × 1600 白底。正面均分三行三列，根据轮廓侧缘变化与袖子末端自动选择上、中、下行格子；短袖可选上部两侧，背心、吊带、无袖连衣裙优先选领口/肩带、衣身及下摆。裤装与半身裙按腰部、裤脚或裙身及下摆实际所在格子选取。最终使用原始照片像素进行合成与裁切。</p><p class="sub">模型与运行环境已内置，启动和处理均无需联网。建议使用固定白底、固定曝光，衣物与背景保持一定距离。人台底座、支杆仍使用现有规则二次清理，复杂底座或衣摆重叠需抽查。所有照片均在本机处理，不上传第三方服务器。</p></section>
+</main><script src="ai.js"></script><script src="edge.js"></script><script>
 const C=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}), ctx=c=>c.getContext('2d'), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function bbox(m,w,h){let l=w,r=-1,t=h,b=-1,n=0;for(let i=0;i<m.length;i++)if(m[i]){let x=i%w,y=(i/w)|0;if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y;n++}return n?{x:l,y:t,w:r-l+1,h:b-t+1,n}:null}
 function floodComponents(m,w,h){let N=m.length,lab=new Int32Array(N),q=new Int32Array(N),sizes=[0],id=0;
@@ -36,6 +36,7 @@ function detectStand(data,w,h){
 }
 function buildMask(data,w,h,options,ref,aiAlpha){
  options={...options,stand:options.preset==='stand'||options.preset==='auto'&&detectStand(data,w,h)};
+ if(aiAlpha)aiAlpha=CBOXEDGE.refine(data,aiAlpha,w,h,{sensitivity:options.sensitivity,radius:Math.ceil(Math.max(w,h)/110)});
  let N=w*h,mask=new Uint8Array(N),strong=new Uint8Array(N),rat=new Float32Array(N),chr=new Float32Array(N),diff=new Float32Array(N),{l,r}=rowBG(data,w,h),sens=options.sensitivity;
  let bgBright=0;
  for(let y=0;y<h;y++){bgBright+=(l[y*3]+l[y*3+1]+l[y*3+2]+r[y*3]+r[y*3+1]+r[y*3+2])/6;
@@ -45,7 +46,7 @@ function buildMask(data,w,h,options,ref,aiAlpha){
  let u=R-b0*ratio,v=G-b1*ratio,z=B-b2*ratio,ch=Math.max(u,v,z)-Math.min(u,v,z),d=Math.max(Math.abs(R-b0),Math.abs(G-b1),Math.abs(B-b2));
  rat[i]=ratio;chr[i]=ch;diff[i]=d;
  // On a calibrated fixed background, compare directly. With no calibration, suppress wall-colored shadows.
- if(aiAlpha){let a=aiAlpha[i];strong[i]=+(a>=180);mask[i]=+(a>=24)}
+ if(aiAlpha){let a=aiAlpha[i];strong[i]=+(a>=192);mask[i]=+(a>=128)}
  else if(ref&&!options.stand){strong[i]=+(d>=sens+6);mask[i]=+(d>=Math.max(4,sens-3))}
  else if(options.stand){strong[i]=+(ratio<.48||ch>=sens+3);mask[i]=+(ratio<.59||ch>=Math.max(5,sens-2))}
  else{strong[i]=+(d>=sens+5&&(ratio<.90||ch>=sens-1)||ratio>1.07);mask[i]=+(d>=sens&&(ratio<.96||ch>=Math.max(3,sens-4)||ratio>1.035))}
@@ -62,12 +63,67 @@ function buildMask(data,w,h,options,ref,aiAlpha){
    if(tones.length&&median(tones)<90){
     let limit=Math.min(125,median(tones)+60),lastBroad=0;
     for(let y=Math.floor(h*.38);y<cut;y++){let count=0;for(let x=Math.floor(w*.38);x<w*.62;x++){let i=y*w+x,p=i*4;if(mask[i]&&(data[p]+data[p+1]+data[p+2])/3<limit)count++}if(count>w*.11)lastBroad=y}
-    let searchEnd=lastBroad?Math.min(cut,lastBroad+Math.round(h*.013)):cut;
-    for(let x=Math.floor(w*.27);x<w*.73;x++){
-     let hem=-1;for(let y=Math.floor(h*.38);y<searchEnd;y++){let i=y*w+x,p=i*4;if(mask[i]&&(data[p]+data[p+1]+data[p+2])/3<limit&&chr[i]<35)hem=y}
-     if(hem<0)continue;
-     for(let y=hem+1;y<cut;y++){let i=y*w+x,p=i*4;if((data[p]+data[p+1]+data[p+2])/3>limit&&data[p]-data[p+2]>1||(x>w*.36&&x<w*.64&&y>=searchEnd))mask[i]=strong[i]=0}
+    // The mannequin's exposed cream fabric is often confidently included by
+    // the AI. Validate its color below the dark body before trimming the hem.
+    const cream=[];
+    if(lastBroad)for(let y=lastBroad+3;y<Math.min(cut,lastBroad+Math.round(h*.04));y+=2)for(let x=Math.floor(w*.41);x<w*.59;x+=3){
+      let p=(y*w+x)*4,R=data[p],G=data[p+1],B=data[p+2];
+      if((R+G+B)/3>145&&R-B>5&&G-B>2)cream.push([R,G,B]);
     }
+    const cloth=cream.length>12?[0,1,2].map(k=>median(cream.map(c=>c[k]))):null;
+    if(cloth){
+      const hems=new Int32Array(w);hems.fill(-1);
+      // Find the left/right bounds of the exposed cream mannequin, not the sleeves.
+      let bounds=[];
+      for(let x=Math.floor(w*.27);x<w*.73;x++){
+        let hits=0;
+        for(let y=lastBroad+3;y<Math.min(cut,lastBroad+Math.round(h*.034));y+=3){
+          let p=(y*w+x)*4;
+          if(data[p]-data[p+2]>3&&data[p+1]-data[p+2]>2&&Math.max(...cloth.map((v,k)=>Math.abs(data[p+k]-v)))<60)hits++;
+        }
+        if(hits>=3)bounds.push(x);
+      }
+      const x0=bounds.length>30?Math.max(Math.floor(w*.27),bounds[0]-2):Math.floor(w*.34);
+      const x1=bounds.length>30?Math.min(Math.ceil(w*.73),bounds.at(-1)+3):Math.ceil(w*.66);
+      const lum=(x,y)=>{let p=(y*w+x)*4;return (data[p]+data[p+1]+data[p+2])/3};
+      for(let x=x0;x<x1;x++){
+        let hem=-1,bestRise=0;
+        for(let y=Math.max(Math.floor(h*.38),lastBroad-Math.round(h*.055));y<Math.min(cut-17,lastBroad+Math.round(h*.015));y++){
+          let up=0,down=0,creamHits=0;
+          for(let dy=2;dy<=6;dy++){up+=lum(x,y-dy)/5;down+=lum(x,y+dy+5)/5}
+          for(let dy=5;dy<=16;dy+=2){let q=((y+dy)*w+x)*4;if(Math.max(...cloth.map((v,k)=>Math.abs(data[q+k]-v)))<90&&data[q]-data[q+2]>1)creamHits++}
+          let rise=down-up;
+          if(up<limit&&down>limit+7&&rise>bestRise&&creamHits>=3){bestRise=rise;hem=y}
+        }
+        if(hem>=0&&bestRise>=30){
+          // Snap the coarse transition to the first actual mixed-color pixel.
+          const localDark=(lum(x,hem-8)+lum(x,hem-7)+lum(x,hem-6))/3;
+          const threshold=Math.min(limit,localDark+25,(lum(x,hem-6)+lum(x,hem+11))*.5);
+          let y=hem-6;
+          for(;y<hem+8;y++){
+            let good=0;for(let k=0;k<4;k++)if(lum(x,y+k)>=threshold)good++;
+            if(good>=3&&lum(x,y)>=threshold)break;
+          }
+          hems[x]=y;
+        }
+      }
+      // The visible mannequin is continuous across the body. Interpolate only
+      // gaps bounded by reliable neighboring hem detections, then re-snap.
+      let left=-1;
+      for(let x=x0;x<x1;x++)if(hems[x]>=0){
+        if(left>=0&&x-left<=Math.round(w*.075)){
+          for(let j=left+1;j<x;j++)hems[j]=Math.round(hems[left]+(hems[x]-hems[left])*(j-left)/(x-left));
+        }
+        left=x;
+      }
+      const cleaned=hems.slice();
+      for(let x=x0;x<x1;x++)if(hems[x]>=0){
+        let near=[];for(let j=Math.max(x0,x-3);j<=Math.min(x1-1,x+3);j++)if(hems[j]>=0)near.push(hems[j]);
+        if(near.length>=3)cleaned[x]=median(near);
+      }
+      for(let x=x0;x<x1;x++)if(cleaned[x]>=0)for(let y=cleaned[x];y<cut;y++)mask[y*w+x]=strong[y*w+x]=0;
+    }
+
    }
    // Pole may start before cuffs end: cut only its central narrow run, if surrounded by empty space.
    for(let y=cut-1;y>h*.30;y--){if(centre[y]>w*.12)break;for(let x=Math.floor(w*.40);x<Math.ceil(w*.60);x++)mask[y*w+x]=strong[y*w+x]=0}
@@ -94,16 +150,16 @@ function buildMask(data,w,h,options,ref,aiAlpha){
  // Fill enclosed holes only when mostly foreground evidence, or tiny compression holes.
  let holes=floodComponents(Uint8Array.from(main,v=>1-v),w,h),open=new Uint8Array(holes.sizes.length),evidence=new Int32Array(holes.sizes.length);
  for(let i=0;i<N;i++){let k=holes.lab[i];if(!k)continue;let x=i%w,y=i/w|0;if(x===0||y===0||x===w-1||y===h-1)open[k]=1;if(diff[i]>sens*.65&&(!options.stand||rat[i]<.7||chr[i]>4))evidence[k]++}
- for(let i=0;i<N;i++){let k=holes.lab[i];if(k&&!open[k]&&(holes.sizes[k]<Math.max(12,bb.n*.012)||evidence[k]>holes.sizes[k]*.45))main[i]=1}
+ for(let i=0;i<N;i++){let k=holes.lab[i];if(k&&!open[k]&&(holes.sizes[k]<Math.max(8,bb.n*.00005)||(!aiAlpha&&evidence[k]>holes.sizes[k]*.65)))main[i]=1}
  bb=bbox(main,w,h);let reason='';
  if(bgBright/h<170&&!ref)reason='背景不够白，建议校准空背景';
  if(bb.x<2||bb.y<2||bb.x+bb.w>w-2||bb.y+bb.h>h-2)reason='主体接触画面边界，可能裁缺';
  if(bb.n>N*.84||bb.n<N*.015)reason='主体面积异常';
  if(!reason){let n=0;for(let i=0;i<N;i++)if(main[i]&&strong[i])n++;if(n<bb.n*.18)reason='主体对比度低，建议校准空背景'}
- const hard=C(w,h),hc=ctx(hard),im=hc.createImageData(w,h);for(let i=0;i<N;i++)if(main[i])im.data[4*i+3]=aiAlpha?aiAlpha[i]:255;hc.putImageData(im,0,0);
- // Keep the model's soft alpha edge. Do not blur the garment silhouette a second time.
+ const hard=C(w,h),hc=ctx(hard),im=hc.createImageData(w,h);for(let i=0;i<N;i++)if(main[i])im.data[4*i+3]=255;hc.putImageData(im,0,0);
+ // Hard semantic contour; original pixel color refines the edge again at export scale.
  const mc=C(w,h);ctx(mc).drawImage(hard,0,0);
- return {mask:mc,box:bb,reason,stand:options.stand}
+ return {mask:mc,box:bb,reason,stand:options.stand,sensitivity:options.sensitivity}
 }
 async function analyze(file,options,reference){
  let t=performance.now(),b=await createImageBitmap(file),W=b.width,H=b.height,w=Math.round(W*Math.min(1,1600/Math.max(W,H))),h=Math.round(H*Math.min(1,1600/Math.max(W,H))),thumb=C(w,h),c=ctx(thumb);c.imageSmoothingQuality='high';c.drawImage(b,0,0,w,h);b.close();let decoded=performance.now();
@@ -237,8 +293,18 @@ function geometry(a,b,stand){
  let s=Math.min(1080/(a.box.w*sx),1440/(a.box.h*sy),1080/(b.box.w*tx),1440/(b.box.h*ty));
  return [a,b].map(v=>({s,x:600-(v.box.x+v.box.w/2)*v.W/v.w*s,y:800-(v.box.y+v.box.h/2)*v.H/v.h*s}));
 }
-function render(b,a,g,slot){let out=C(1200,1600),c=ctx(out),z=slot?3:1,x=slot?slot.x:0,y=slot?slot.y:0;
- c.imageSmoothingQuality='high';c.drawImage(b,(g.x-x)*z,(g.y-y)*z,a.W*g.s*z,a.H*g.s*z);c.globalCompositeOperation='destination-in';c.drawImage(a.mask,(g.x-x)*z,(g.y-y)*z,a.W*g.s*z,a.H*g.s*z);c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,1200,1600);return out}
+function render(b,a,g,slot){
+ let out=C(1200,1600),c=out.getContext('2d',{willReadFrequently:true}),z=slot?3:1,x=slot?slot.x:0,y=slot?slot.y:0;
+ const dx=(g.x-x)*z,dy=(g.y-y)*z,dw=a.W*g.s*z,dh=a.H*g.s*z;
+ c.fillStyle='#fff';c.fillRect(0,0,1200,1600);c.imageSmoothingQuality='high';c.drawImage(b,dx,dy,dw,dh);
+ const matte=C(1200,1600),mc=matte.getContext('2d',{willReadFrequently:true});mc.imageSmoothingQuality='high';mc.drawImage(a.mask,dx,dy,dw,dh);
+ const im=c.getImageData(0,0,1200,1600),m=mc.getImageData(0,0,1200,1600),alpha=new Uint8Array(1200*1600);
+ for(let i=0;i<alpha.length;i++)alpha[i]=m.data[i*4+3];
+ const radius=Math.max(2,Math.min(16,Math.ceil(3*dw/a.w)));
+ const clean=CBOXEDGE.refine(im.data,alpha,1200,1600,{radius,sensitivity:a.sensitivity,binaryPrior:true,maxExpand:a.stand?Math.min(3,radius):radius});
+ for(let i=0;i<clean.length;i++){let p=i*4,t=clean[i]/255;if(t===1)continue;for(let k=0;k<3;k++)im.data[p+k]=Math.round(im.data[p+k]*t+255*(1-t))}
+ c.putImageData(im,0,0);return out
+}
 const $=x=>document.getElementById(x);
 let groups=[],pending=new Map(),busy=false,reference=null,active=0,mode=0,inputDir,outputDir,runDir,watching=false,running=false,seen=new Set,stable=new Map,done=0;
 function status(s){$('status').textContent=s}
@@ -254,7 +320,7 @@ async function buildPair(id,p,opt=options(),ref=reference){
  let backShape=shapeFeatures(b);if(plan.shape.uncertain||backShape.kind!==plan.shape.kind)reason.push('版型或袖端轮廓不确定，建议抽查');
  for(let j=0;j<2;j++){let v=j?b:a,bitmap=await createImageBitmap(v.file);try{images[j]=await jpeg(render(bitmap,v,geom[j],null));if(!j)for(let k=2;k<5;k++)images[k]=await jpeg(render(bitmap,v,geom[j],plan.slots[k]))}finally{bitmap.close()}}
  let timing={decode:ms(a.timing.decode+b.timing.decode),mask:ms(a.timing.mask+b.timing.mask),export:ms(performance.now()-renderStart),total:ms(performance.now()-start)};
- let report={货号:id,来源:p.map(f=>f.name),模式:a.stand||b.stand?'人台去底座':'白底挂拍',识别模式:[a.stand?'人台':'挂拍',b.stand?'人台':'挂拍'],空背景校准:!!ref,状态:reason.length?'待抽查':'自动出图',异常:[...new Set(reason)],耗时毫秒:timing,成图:{宽:1200,高:1600,等比缩放:geom[0].s,主体范围:[a,b].map((v,i)=>({宽:Math.round(v.box.w*v.W/v.w*geom[i].s),高:Math.round(v.box.h*v.H/v.h*geom[i].s)}))},主体长宽比:+plan.ratio.toFixed(3),版型:plan.kind,轮廓特征:plan.shape,长款分界:LENGTH_THRESHOLD,九宫格:plan.numbers,格子位置:plan.positions,标准格号:plan.indices.map(i=>i+1),细节规则:'BiRefNet Lite 512 本地模型分割 + 现有底座清理规则；原图像素合成与九宫格裁切',输出:plan.filenames};
+ let report={货号:id,来源:p.map(f=>f.name),模式:a.stand||b.stand?'人台去底座':'白底挂拍',识别模式:[a.stand?'人台':'挂拍',b.stand?'人台':'挂拍'],空背景校准:!!ref,状态:reason.length?'待抽查':'自动出图',异常:[...new Set(reason)],耗时毫秒:timing,成图:{宽:1200,高:1600,等比缩放:geom[0].s,主体范围:[a,b].map((v,i)=>({宽:Math.round(v.box.w*v.W/v.w*geom[i].s),高:Math.round(v.box.h*v.H/v.h*geom[i].s)}))},主体长宽比:+plan.ratio.toFixed(3),版型:plan.kind,轮廓特征:plan.shape,长款分界:LENGTH_THRESHOLD,九宫格:plan.numbers,格子位置:plan.positions,标准格号:plan.indices.map(i=>i+1),细节规则:'BiRefNet Lite 512 本地分割 + 原图色差轮廓细化 + 清理背景；原图像素合成与九宫格裁切',输出:plan.filenames};
  return {id,images,report,timing,plan};
 }
 function addGroup(o){groups.push(o);$('work').hidden=false;active=groups.length-1;mode=0;draw()}

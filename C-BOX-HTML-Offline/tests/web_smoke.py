@@ -1,19 +1,18 @@
 """Execute real local file:// browser inference, pairing, preview, export and monitoring logic."""
 import json, os, sys, tempfile, time, zipfile
-# Windows CI can default to cp1252; retain Chinese application logs safely.
-sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+sys.stdout.reconfigure(encoding="utf-8",errors="replace")
+sys.stderr.reconfigure(encoding="utf-8",errors="replace")
 from pathlib import Path
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-entry=(root/"dist"/"C-BOX_V4.2_HTML_Offline"/"index.html").resolve()
+entry=(root/"dist"/"C-BOX_V4.3_HTML_Offline"/"index.html").resolve()
 assert entry.is_file(),entry
 with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
     fixture=Path(td)
     for side in ("正面","背面"):
-        im=Image.new("RGB",(600,800),"white")
+        im=Image.new("RGB",(600,800),(222,228,229))
         d=ImageDraw.Draw(im)
         d.polygon([(190,110),(250,85),(350,85),(410,110),(510,235),(435,285),(410,240),(410,670),(190,670),(190,240),(165,285),(90,235)],fill=(32,77,152))
         d.line([(252,90),(285,120),(315,120),(348,90)],fill=(20,40,70),width=8)
