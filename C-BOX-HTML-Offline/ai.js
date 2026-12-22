@@ -68,7 +68,7 @@
   }
   async function mask(source,w,h) {
     await initialize();
-    const size=512, input=document.createElement('canvas');
+    const size=768, input=document.createElement('canvas');
     input.width=input.height=size;
     const c=input.getContext('2d',{willReadFrequently:true});
     c.fillStyle='#fff';c.fillRect(0,0,size,size);c.imageSmoothingQuality='high';

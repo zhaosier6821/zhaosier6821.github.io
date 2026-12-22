@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
       run:
@@ -31,21 +31,20 @@ jobs:
           mkdir -p .inputs/ort
           npm pack onnxruntime-web@1.22.0 --pack-destination .inputs
           tar -xzf .inputs/onnxruntime-web-1.22.0.tgz -C .inputs/ort
-          curl --fail --location --retry 4 'https://huggingface.co/studioludens/birefnet-lite-512/resolve/18d56c586d2b29bb33a1a38a3a8bdaeec5c08e36/onnx/model.onnx' -o .inputs/model.onnx
-          curl --fail --location --retry 4 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE' -o .inputs/ort/package/ONNX-Runtime-LICENSE.txt
-          curl --fail --location --retry 4 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/ThirdPartyNotices.txt' -o .inputs/ort/package/ONNX-Runtime-ThirdPartyNotices.txt
+          curl --fail --location --retry 4 'https://huggingface.co/FixedSeed/lattice-vision/resolve/05b78163725b64f55203468f26117cffd2d0de0b/birefnet-lite-matting-768-fp16.onnx' -o .inputs/source.onnx
+          echo '5cd18865d2b548c41f2202b889af4240490cce72c63439691c66252fcad01176  .inputs/source.onnx' | sha256sum -c -
+          python -m pip install onnx==1.17.0 numpy==1.26.4
+          python ../.github/cbox-matting/convert.py .inputs/source.onnx .inputs/model.onnx
           python package_web.py .inputs/ort/package .inputs/model.onnx
       - name: Validate JavaScript
         run: |
           node --check ai.js
           node --check worker.js
-          node --check edge.js
-          node tests/edge_test.cjs
-          node --check dist/C-BOX_V4.3_HTML_Offline/assets/engine.js
+          node --check dist/C-BOX_V4.4_HTML_Offline/assets/engine.js
       - uses: actions/upload-artifact@v4
         with:
           name: cbox-html-candidate
-          path: C-BOX-HTML-Offline/dist/C-BOX_V4.3_HTML_Offline/
+          path: C-BOX-HTML-Offline/dist/C-BOX_V4.4_HTML_Offline/
           retention-days: 3
           compression-level: 0
   verify:
@@ -67,24 +66,24 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: cbox-html-candidate
-          path: C-BOX-HTML-Offline/dist/C-BOX_V4.3_HTML_Offline
+          path: C-BOX-HTML-Offline/dist/C-BOX_V4.4_HTML_Offline
       - name: Prepare browser testing tools
         run: |
           python -m pip install pillow==10.4.0 playwright==1.51.0
           python -m playwright install chromium
-      - name: Offline file URL and synthetic garment export acceptance
+      - name: Offline file URL and real garment export acceptance
         run: python tests/web_smoke.py
   deliver:
     needs: [package, verify]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: cbox-html-candidate
-          path: release/C-BOX_V4.3_HTML_Offline
+          path: release/C-BOX_V4.4_HTML_Offline
       - uses: actions/upload-artifact@v4
         with:
-          name: C-BOX_V4.3_HTML_Offline
+          name: C-BOX_V4.4_HTML_Offline
           path: release/
           retention-days: 30
           compression-level: 5

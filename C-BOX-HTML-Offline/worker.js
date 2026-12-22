@@ -21,10 +21,10 @@ self.onmessage=async ({data})=>{
         URL.revokeObjectURL(glueURL);
         URL.revokeObjectURL(wasmURL);
       }
-      self.postMessage({id,result:{model:'birefnet-lite-512',input:session.inputNames[0]}});
+      self.postMessage({id,result:{model:'birefnet-lite-matting-768',input:session.inputNames[0]}});
     } else if(type==='infer') {
       if(!session)throw Error('AI 模型尚未初始化');
-      const size=512,n=size*size, arr=new Float32Array(n*3);
+      const size=768,n=size*size, arr=new Float32Array(n*3);
       const p=data.pixels;
       const mean=[.485,.456,.406],std=[.229,.224,.225];
       for(let k=0;k<3;k++)for(let i=0;i<n;i++)arr[k*n+i]=(p[i*4+k]/255-mean[k])/std[k];
@@ -41,7 +41,7 @@ self.onmessage=async ({data})=>{
         prob[i]=v;low=Math.min(low,v);high=Math.max(high,v);
       }
       const span=high-low;
-      for(let i=0;i<len;i++)alpha[i]=Math.max(0,Math.min(255,Math.round((span>1e-7?(prob[i]-low)/span:prob[i])*255)));
+      for(let i=0;i<len;i++)alpha[i]=Math.max(0,Math.min(255,Math.round(prob[i]*255)));
       for(const value of Object.values(outputs))value.dispose?.();
       t.dispose?.();
       self.postMessage({id,result:{w,h,alpha}},[alpha.buffer]);

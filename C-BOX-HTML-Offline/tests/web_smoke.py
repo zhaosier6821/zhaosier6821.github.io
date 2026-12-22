@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-entry=(root/"dist"/"C-BOX_V4.3_HTML_Offline"/"index.html").resolve()
+entry=(root/"dist"/"C-BOX_V4.4_HTML_Offline"/"index.html").resolve()
 assert entry.is_file(),entry
 with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
     fixture=Path(td)
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
         if side=="正面":d.rectangle((320,220,365,270),fill=(52,98,171))
         im.save(fixture/f"CBTEST01_{side}.png")
     channel=os.getenv("CBOX_BROWSER_CHANNEL")
-    browser=pw.chromium.launch(headless=True,**({"channel":channel} if channel else {}))
+    browser=pw.chromium.launch(headless=True,**({"executable_path":os.environ["CBOX_CHROMIUM"]} if os.getenv("CBOX_CHROMIUM") else {"channel":channel} if channel else {}))
     ctx=browser.new_context(accept_downloads=True)
     network=[]
     def reject(r):
