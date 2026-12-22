@@ -1,0 +1,55 @@
+name: Build C-BOX V4.2 macOS Intel
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'C-BOX-Offline-Image-Workbench/**'
+    branches: [main]
+jobs:
+  build-intel:
+    permissions:
+      contents: read
+    runs-on: macos-15-intel
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: C-BOX-Offline-Image-Workbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: 'x64'
+      - name: Assert Intel architecture
+        run: |
+          test "$(uname -m)" = "x86_64"
+          python -c "import platform; assert platform.machine() == 'x86_64'"
+      - name: Install pinned build dependencies
+        run: |
+          python -m pip install --upgrade pip==25.3
+          python -m pip install --only-binary=:all: -r requirements-macos-intel.txt
+      - name: Generate third-party license inventory
+        run: |
+          mkdir -p licenses
+          pip-licenses --format=plain-vertical > licenses/THIRD_PARTY_DEPENDENCIES.txt
+      - name: Fetch and verify bundled model
+        run: |
+          mkdir -p models
+          curl --fail --location --retry 5 --retry-all-errors 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-epoch_244.onnx' -o models/birefnet-general.onnx
+          test "$(stat -f%z models/birefnet-general.onnx)" -gt 900000000
+          echo '7a35a0141cbbc80de11d9c9a28f52697  models/birefnet-general.onnx' | md5 -c -
+          { echo 'Model: BiRefNet General ONNX (epoch 244)'; echo 'License: MIT'; echo -n 'MD5: '; md5 -q models/birefnet-general.onnx; echo -n 'SHA256: '; shasum -a 256 models/birefnet-general.onnx | awk '{print $1}'; } > models/MODEL-MANIFEST.txt
+      - name: Build Intel app
+        run: |
+          python -m PyInstaller --clean --noconfirm C-BOX-V4.2.spec
+          file 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42'
+          lipo -info 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42'
+      - name: Package DMG
+        run: |
+          mkdir -p release
+          hdiutil create -volname 'C-BOX V4.2' -srcfolder 'dist/C-BOX 白底快速出图工作台.app' -ov -format UDZO 'release/C-BOX_白底快速出图工作台_V4.2_macOS_Intel.dmg'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: C-BOX-V4.2-macOS-Intel
+          path: C-BOX-Offline-Image-Workbench/release/*
+          retention-days: 30
