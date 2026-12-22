@@ -17,6 +17,11 @@ jobs:
         working-directory: C-BOX-Offline-Image-Workbench
     steps:
       - uses: actions/checkout@v4
+      - name: Verify original UI is present
+        run: |
+          test -s index.html || { echo 'Missing original V4.1.1 index.html; refusing to build an incomplete app.'; exit 1; }
+          test -s server.py
+          test -s C-BOX-V4.2.spec
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -31,17 +36,40 @@ jobs:
           python -m pip install --only-binary=:all: -r requirements-macos-intel.txt
       - name: Fetch and verify bundled model
         run: |
-          mkdir -p models licenses
-          curl --fail --location --retry 5 --retry-all-errors 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-epoch_244.onnx' -o models/birefnet-general.onnx
-          test "$(stat -f%z models/birefnet-general.onnx)" -gt 900000000
-          echo '7a35a0141cbbc80de11d9c9a28f52697  models/birefnet-general.onnx' | md5 -c -
-          { echo 'Model: BiRefNet General ONNX (epoch 244)'; echo 'License: MIT'; echo -n 'MD5: '; md5 -q models/birefnet-general.onnx; echo -n 'SHA256: '; shasum -a 256 models/birefnet-general.onnx | awk '{print $1}'; } > models/MODEL-MANIFEST.txt
+          mkdir -p models/birefnet-general licenses
+          curl --fail --location --retry 5 --retry-all-errors 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-epoch_244.onnx' -o models/birefnet-general/birefnet-general.onnx
+          python - <<'PY'
+          import hashlib, pathlib
+          p=pathlib.Path('models/birefnet-general/birefnet-general.onnx')
+          assert p.stat().st_size > 900_000_000, f'model too small: {p.stat().st_size}'
+          h=hashlib.md5()
+          with p.open('rb') as f:
+              for b in iter(lambda:f.read(8*1024*1024), b''): h.update(b)
+          actual=h.hexdigest()
+          expected='7a35a0141cbbc80de11d9c9a28f52697'
+          assert actual == expected, f'MD5 mismatch: {actual}'
+          sha=hashlib.sha256(p.read_bytes()).hexdigest()
+          pathlib.Path('models/MODEL-MANIFEST.txt').write_text(
+              f'Model: BiRefNet General ONNX (epoch 244)\\nLicense: MIT\\nMD5: {actual}\\nSHA256: {sha}\\n')
+          PY
           pip-licenses --format=plain-vertical > licenses/THIRD_PARTY_DEPENDENCIES.txt
+      - name: Run source offline inference acceptance
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          CBOX_TEST_NO_BROWSER: '1'
+        run: python tests/offline_smoke.py
       - name: Build Intel app
         run: |
           python -m PyInstaller --clean --noconfirm C-BOX-V4.2.spec
           file 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42'
           lipo -info 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42'
+      - name: Run packaged app HTTP and inference acceptance
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          CBOX_TEST_NO_BROWSER: '1'
+        run: python tests/app_smoke.py
       - name: Create DMG
         run: |
           mkdir -p release
