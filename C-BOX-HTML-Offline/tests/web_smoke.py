@@ -1,5 +1,8 @@
 """Execute real local file:// browser inference, pairing, preview, export and monitoring logic."""
-import json, os, tempfile, time, zipfile
+import json, os, sys, tempfile, time, zipfile
+# Windows CI can default to cp1252; retain Chinese application logs safely.
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 from pathlib import Path
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
