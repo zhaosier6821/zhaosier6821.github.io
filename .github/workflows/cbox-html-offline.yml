@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: cbox-html-offline
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, windows-latest]
+        os: [ubuntu-24.04, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
