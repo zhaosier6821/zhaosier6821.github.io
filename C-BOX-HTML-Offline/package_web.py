@@ -7,7 +7,7 @@ dist=ROOT/"dist"/"C-BOX_V4.2_HTML_Offline"
 npm=Path(sys.argv[1]).resolve()
 model=Path(sys.argv[2]).resolve()
 DIST=npm/"dist"
-assert hashlib.file_digest(model.open("rb"),"md5").hexdigest()=="4fab47adc4ff364be1713e97b7e66334", "model checksum mismatch"
+assert hashlib.file_digest(model.open("rb"),"sha256").hexdigest()=="1cb0fb360dadd15af77c639085d77a9df67db0c64315560c3de005f676345ac2", "model checksum mismatch"
 if dist.exists():shutil.rmtree(dist)
 assets=dist/"assets";assets.mkdir(parents=True)
 for file in ["index.html","ai.js","README.txt"]:shutil.copy2(ROOT/file,dist/file)
@@ -33,12 +33,12 @@ def split(file,key):
             result["parts"].append(name)
     result["sha256"]=hash.hexdigest()
     return result
-manifest={"format":1,"modelName":"BiRefNet General Lite","runtime":"onnxruntime-web@1.22.0","model":split(model,"model"),"glue":split(glue,"glue"),"wasm":split(wasm,"wasm")}
+manifest={"format":1,"modelName":"BiRefNet Lite 512","runtime":"onnxruntime-web@1.22.0","model":split(model,"model"),"glue":split(glue,"glue"),"wasm":split(wasm,"wasm")}
 (assets/"manifest.js").write_text("globalThis.CBOX_MANIFEST="+json.dumps(manifest)+";\n",encoding="utf-8")
 licenses=dist/"licenses"; licenses.mkdir()
 shutil.copy2(ROOT/"BiRefNet-MIT.txt",licenses/"BiRefNet-MIT.txt")
 for f in npm.iterdir():
     if f.is_file() and any(x in f.name.lower() for x in ("license","notice")):shutil.copy2(f,licenses/f.name)
 assert any("license" in f.name.lower() and "birefnet" not in f.name.lower() for f in licenses.iterdir()), "ORT license missing"
-(licenses/"MODEL-MANIFEST.json").write_text(json.dumps({"source":"https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx","license":"MIT","authorModelCard":"https://huggingface.co/ZhengPeng7/BiRefNet_lite","md5":"4fab47adc4ff364be1713e97b7e66334",**manifest},indent=2),encoding="utf-8")
+(licenses/"MODEL-MANIFEST.json").write_text(json.dumps({"source":"https://huggingface.co/studioludens/birefnet-lite-512/resolve/18d56c586d2b29bb33a1a38a3a8bdaeec5c08e36/onnx/model.onnx","license":"MIT","authorModelCard":"https://huggingface.co/ZhengPeng7/BiRefNet_lite","exporterModelCard":"https://huggingface.co/studioludens/birefnet-lite-512","inputSize":[512,512],"verifiedSHA256":"1cb0fb360dadd15af77c639085d77a9df67db0c64315560c3de005f676345ac2",**manifest},indent=2),encoding="utf-8")
 print("Created",dist,manifest["model"]["size"],"model bytes")

@@ -8,7 +8,7 @@
 <div class="row"><button id="src">选择相机保存目录</button><button id="dst">选择成图目录</button><button id="watch" class="go">开始监听</button><label><input type="checkbox" id="seq"> 按连续编号配对</label><label>首张正面序号 <input id="first" type="number" min="0" style="width:90px"></label></div><div id="watchState"></div><p class="sub">默认以货号＋正面/背面配对；连续编号必须严格正、背交替，并使用独立空文件夹，多拍或漏拍请停止重开批次。</p></section>
 <section id="drop"><h2>拖入正反面原图</h2><p class="muted">支持 JPG、PNG、WebP，按货号自动配对。</p><input hidden type="file" id="files" multiple accept="image/jpeg,image/png,image/webp"><button id="choose" class="go">选择照片</button><div id="status" aria-live="polite">等待照片 · 正在准备离线 AI 模型</div><div id="log"></div></section>
 <div id="work" hidden><aside><h2>已处理商品</h2><div id="list"></div></aside><article><div class="row"><h2 id="sku" style="margin:0;flex:1"></h2><button id="save">下载此图</button></div><p id="timing"></p><div class="row" id="tabs"></div><div id="previewArea"><img id="preview" alt="商品成图"><div id="grid"><div></div><div class="chosen">2</div><div></div><div class="chosen">3</div><div></div><div class="chosen">6</div><div></div><div></div><div></div></div></div><label><input id="showgrid" type="checkbox" checked> 正面显示九宫格参考线（不写入成图）</label><p id="warn"></p></article></div>
-<section><h2>出图规范</h2><p>使用本地分割模型对原始照片进行主体分割，生成透明度蒙版；内置 BiRefNet General Lite；不调用在线 API。再由现有规则处理人台底座、支杆及外露人台，保留人台头部。正背面使用统一缩放倍率，最大化适配 1080 × 1440 安全区域，保持原始长宽比例，输出 1200 × 1600 白底。正面均分三行三列，根据轮廓侧缘变化与袖子末端自动选择上、中、下行格子；短袖可选上部两侧，背心、吊带、无袖连衣裙优先选领口/肩带、衣身及下摆。裤装与半身裙按腰部、裤脚或裙身及下摆实际所在格子选取。最终使用原始照片像素进行合成与裁切。</p><p class="sub">模型与运行环境已内置，启动和处理均无需联网。建议使用固定白底、固定曝光，衣物与背景保持一定距离。人台底座、支杆仍使用现有规则二次清理，复杂底座或衣摆重叠需抽查。所有照片均在本机处理，不上传第三方服务器。</p></section>
+<section><h2>出图规范</h2><p>使用本地分割模型对原始照片进行主体分割，生成透明度蒙版；内置 BiRefNet Lite 512；不调用在线 API。再由现有规则处理人台底座、支杆及外露人台，保留人台头部。正背面使用统一缩放倍率，最大化适配 1080 × 1440 安全区域，保持原始长宽比例，输出 1200 × 1600 白底。正面均分三行三列，根据轮廓侧缘变化与袖子末端自动选择上、中、下行格子；短袖可选上部两侧，背心、吊带、无袖连衣裙优先选领口/肩带、衣身及下摆。裤装与半身裙按腰部、裤脚或裙身及下摆实际所在格子选取。最终使用原始照片像素进行合成与裁切。</p><p class="sub">模型与运行环境已内置，启动和处理均无需联网。建议使用固定白底、固定曝光，衣物与背景保持一定距离。人台底座、支杆仍使用现有规则二次清理，复杂底座或衣摆重叠需抽查。所有照片均在本机处理，不上传第三方服务器。</p></section>
 </main><script src="ai.js"></script><script>
 const C=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}), ctx=c=>c.getContext('2d'), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function bbox(m,w,h){let l=w,r=-1,t=h,b=-1,n=0;for(let i=0;i<m.length;i++)if(m[i]){let x=i%w,y=(i/w)|0;if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y;n++}return n?{x:l,y:t,w:r-l+1,h:b-t+1,n}:null}
@@ -254,7 +254,7 @@ async function buildPair(id,p,opt=options(),ref=reference){
  let backShape=shapeFeatures(b);if(plan.shape.uncertain||backShape.kind!==plan.shape.kind)reason.push('版型或袖端轮廓不确定，建议抽查');
  for(let j=0;j<2;j++){let v=j?b:a,bitmap=await createImageBitmap(v.file);try{images[j]=await jpeg(render(bitmap,v,geom[j],null));if(!j)for(let k=2;k<5;k++)images[k]=await jpeg(render(bitmap,v,geom[j],plan.slots[k]))}finally{bitmap.close()}}
  let timing={decode:ms(a.timing.decode+b.timing.decode),mask:ms(a.timing.mask+b.timing.mask),export:ms(performance.now()-renderStart),total:ms(performance.now()-start)};
- let report={货号:id,来源:p.map(f=>f.name),模式:a.stand||b.stand?'人台去底座':'白底挂拍',识别模式:[a.stand?'人台':'挂拍',b.stand?'人台':'挂拍'],空背景校准:!!ref,状态:reason.length?'待抽查':'自动出图',异常:[...new Set(reason)],耗时毫秒:timing,成图:{宽:1200,高:1600,等比缩放:geom[0].s,主体范围:[a,b].map((v,i)=>({宽:Math.round(v.box.w*v.W/v.w*geom[i].s),高:Math.round(v.box.h*v.H/v.h*geom[i].s)}))},主体长宽比:+plan.ratio.toFixed(3),版型:plan.kind,轮廓特征:plan.shape,长款分界:LENGTH_THRESHOLD,九宫格:plan.numbers,格子位置:plan.positions,标准格号:plan.indices.map(i=>i+1),细节规则:'BiRefNet General Lite 本地模型分割 + 现有底座清理规则；原图像素合成与九宫格裁切',输出:plan.filenames};
+ let report={货号:id,来源:p.map(f=>f.name),模式:a.stand||b.stand?'人台去底座':'白底挂拍',识别模式:[a.stand?'人台':'挂拍',b.stand?'人台':'挂拍'],空背景校准:!!ref,状态:reason.length?'待抽查':'自动出图',异常:[...new Set(reason)],耗时毫秒:timing,成图:{宽:1200,高:1600,等比缩放:geom[0].s,主体范围:[a,b].map((v,i)=>({宽:Math.round(v.box.w*v.W/v.w*geom[i].s),高:Math.round(v.box.h*v.H/v.h*geom[i].s)}))},主体长宽比:+plan.ratio.toFixed(3),版型:plan.kind,轮廓特征:plan.shape,长款分界:LENGTH_THRESHOLD,九宫格:plan.numbers,格子位置:plan.positions,标准格号:plan.indices.map(i=>i+1),细节规则:'BiRefNet Lite 512 本地模型分割 + 现有底座清理规则；原图像素合成与九宫格裁切',输出:plan.filenames};
  return {id,images,report,timing,plan};
 }
 function addGroup(o){groups.push(o);$('work').hidden=false;active=groups.length-1;mode=0;draw()}
@@ -266,7 +266,7 @@ function startAI(){
  CBOXAI.initialize(status).then(()=>{
    aiReady=true;
    for(const id of ['choose','files','watch'])$(id).disabled=false;
-   status('离线 AI 已就绪 · BiRefNet General Lite');
+   status('离线 AI 已就绪 · BiRefNet Lite 512');
  }).catch(e=>{
    aiReady=false;
    status('本地 AI 加载失败 · '+e.message);

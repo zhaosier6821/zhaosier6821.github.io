@@ -31,7 +31,7 @@ jobs:
           mkdir -p .inputs/ort
           npm pack onnxruntime-web@1.22.0 --pack-destination .inputs
           tar -xzf .inputs/onnxruntime-web-1.22.0.tgz -C .inputs/ort
-          curl --fail --location --retry 4 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx' -o .inputs/model.onnx
+          curl --fail --location --retry 4 'https://huggingface.co/studioludens/birefnet-lite-512/resolve/18d56c586d2b29bb33a1a38a3a8bdaeec5c08e36/onnx/model.onnx' -o .inputs/model.onnx
           curl --fail --location --retry 4 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE' -o .inputs/ort/package/ONNX-Runtime-LICENSE.txt
           curl --fail --location --retry 4 'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/ThirdPartyNotices.txt' -o .inputs/ort/package/ONNX-Runtime-ThirdPartyNotices.txt
           python package_web.py .inputs/ort/package .inputs/model.onnx

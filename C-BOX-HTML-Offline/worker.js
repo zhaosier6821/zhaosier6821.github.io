@@ -21,15 +21,13 @@ self.onmessage=async ({data})=>{
         URL.revokeObjectURL(glueURL);
         URL.revokeObjectURL(wasmURL);
       }
-      self.postMessage({id,result:{model:'birefnet-general-lite',input:session.inputNames[0]}});
+      self.postMessage({id,result:{model:'birefnet-lite-512',input:session.inputNames[0]}});
     } else if(type==='infer') {
       if(!session)throw Error('AI 模型尚未初始化');
-      const size=1024,n=size*size, arr=new Float32Array(n*3);
+      const size=512,n=size*size, arr=new Float32Array(n*3);
       const p=data.pixels;
-      let maximum=1;
-      for(let i=0;i<n;i++)maximum=Math.max(maximum,p[4*i],p[4*i+1],p[4*i+2]);
       const mean=[.485,.456,.406],std=[.229,.224,.225];
-      for(let k=0;k<3;k++)for(let i=0;i<n;i++)arr[k*n+i]=(p[i*4+k]/maximum-mean[k])/std[k];
+      for(let k=0;k<3;k++)for(let i=0;i<n;i++)arr[k*n+i]=(p[i*4+k]/255-mean[k])/std[k];
       const t=new ort.Tensor('float32',arr,[1,3,size,size]);
       const outputs=await session.run({[session.inputNames[0]]:t});
       const pred=outputs[session.outputNames[0]];
