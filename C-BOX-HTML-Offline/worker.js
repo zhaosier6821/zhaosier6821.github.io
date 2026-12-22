@@ -1,18 +1,25 @@
 /* Executed inside an isolated browser Web Worker, with ORT bundled before this code. */
 let session=null;
+let activeId=null;
+self.addEventListener('unhandledrejection',e=>{
+  if(activeId!==null){self.postMessage({id:activeId,error:String(e.reason?.stack||e.reason)});e.preventDefault()}
+});
 self.onmessage=async ({data})=>{
-  const {id,type}=data;
+  const {id,type}=data; activeId=id;
   try {
     if(type==='init') {
       const glueURL=URL.createObjectURL(new Blob([data.glue],{type:'text/javascript'}));
+      const wasmURL=URL.createObjectURL(new Blob([data.wasm],{type:'application/wasm'}));
       ort.env.wasm.numThreads=1;
       ort.env.wasm.proxy=false;
-      ort.env.wasm.wasmPaths={mjs:glueURL};
-      ort.env.wasm.wasmBinary=data.wasm;
+      // Both URLs refer to in-memory local bytes. Supplying the wasm URL sets Emscripten locateFile,
+      // avoiding relative URL resolution against an opaque blob: module origin.
+      ort.env.wasm.wasmPaths={mjs:glueURL,wasm:wasmURL};
       try {
         session=await ort.InferenceSession.create(data.model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
       } finally {
         URL.revokeObjectURL(glueURL);
+        URL.revokeObjectURL(wasmURL);
       }
       self.postMessage({id,result:{model:'birefnet-general-lite',input:session.inputNames[0]}});
     } else if(type==='infer') {
@@ -41,5 +48,5 @@ self.onmessage=async ({data})=>{
       t.dispose?.();
       self.postMessage({id,result:{w,h,alpha}},[alpha.buffer]);
     } else throw Error('未知 AI 请求');
-  }catch(e){self.postMessage({id,error:String(e?.message||e)})}
+  }catch(e){self.postMessage({id,error:String(e?.stack||e)})}finally{activeId=null}
 };

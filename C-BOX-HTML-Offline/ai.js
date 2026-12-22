@@ -34,9 +34,11 @@
   function call(type,payload,transfer=[]) {
     if(!worker)return Promise.reject(Error('本地 AI 未启动'));
     return new Promise((resolve,reject)=>{
-      const id=++sequence; queue.set(id,{resolve,reject});
+      const id=++sequence;
+      const timeout=setTimeout(()=>{queue.delete(id);fail(Error('AI 处理超时'));reject(Error('AI 处理超时，请重新打开页面。'))},type==='init'?180000:600000);
+      queue.set(id,{resolve:v=>{clearTimeout(timeout);resolve(v)},reject:e=>{clearTimeout(timeout);reject(e)}});
       try{worker.postMessage({id,type,...payload},transfer)}
-      catch(e){queue.delete(id);reject(e)}
+      catch(e){clearTimeout(timeout);queue.delete(id);reject(e)}
     });
   }
   async function initialize(status=()=>{}) {
@@ -46,7 +48,7 @@
       const engineURL=URL.createObjectURL(new Blob([window.CBOX_WORKER_SOURCE],{type:'application/javascript'}));
       delete window.CBOX_WORKER_SOURCE;
       worker=new Worker(engineURL);
-      URL.revokeObjectURL(engineURL);
+      // Keep the worker script's local blob URL alive until initialization is finished.
       worker.onmessage=({data})=>{
         const q=queue.get(data.id); if(!q)return;
         queue.delete(data.id);
@@ -59,8 +61,8 @@
       const glue=await bytes(manifest.glue);
       const model=await bytes(manifest.model,status);
       status('正在初始化本地 AI 模型…');
-      const result=await call('init',{wasm,glue,model},[wasm.buffer,glue.buffer,model.buffer]);
-      return result;
+      try{return await call('init',{wasm,glue,model},[wasm.buffer,glue.buffer,model.buffer])}
+      finally{URL.revokeObjectURL(engineURL)}
     })().catch(e=>{fail(e);initPromise=null;throw e});
     return initPromise;
   }
