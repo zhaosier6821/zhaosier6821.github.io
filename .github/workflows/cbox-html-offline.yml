@@ -1,0 +1,86 @@
+name: Build C-BOX HTML Offline
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'C-BOX-HTML-Offline/**'
+      - '.github/workflows/cbox-html-offline.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cbox-html-offline
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: C-BOX-HTML-Offline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download and verify build-time assets only
+        run: |
+          mkdir -p .inputs/ort
+          npm pack onnxruntime-web@1.22.0 --pack-destination .inputs
+          tar -xzf .inputs/onnxruntime-web-1.22.0.tgz -C .inputs/ort
+          curl --fail --location --retry 4 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx' -o .inputs/model.onnx
+          python package_web.py .inputs/ort/package .inputs/model.onnx
+      - name: Validate JavaScript
+        run: |
+          node --check ai.js
+          node --check worker.js
+          node --check dist/C-BOX_V4.2_HTML_Offline/assets/engine.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cbox-html-candidate
+          path: C-BOX-HTML-Offline/dist/C-BOX_V4.2_HTML_Offline/
+          retention-days: 3
+          compression-level: 0
+  verify:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: C-BOX-HTML-Offline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cbox-html-candidate
+          path: C-BOX-HTML-Offline/dist/C-BOX_V4.2_HTML_Offline
+      - name: Prepare browser testing tools
+        run: |
+          python -m pip install pillow==10.4.0 playwright==1.51.0
+          python -m playwright install chromium
+      - name: Offline file URL and real garment export acceptance
+        run: python tests/web_smoke.py
+  deliver:
+    needs: [package, verify]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cbox-html-candidate
+          path: release/C-BOX_V4.2_HTML_Offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: C-BOX_V4.2_HTML_Offline
+          path: release/
+          retention-days: 30
+          compression-level: 5
