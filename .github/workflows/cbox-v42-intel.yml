@@ -15,65 +15,68 @@ jobs:
     defaults:
       run:
         working-directory: C-BOX-Offline-Image-Workbench
+    env:
+      CBOX_TEST_NO_BROWSER: '1'
     steps:
       - uses: actions/checkout@v4
-      - name: Verify original UI is present
-        run: |
-          test -s index.html || { echo 'Missing original V4.1.1 index.html; refusing to build an incomplete app.'; exit 1; }
-          test -s server.py
-          test -s C-BOX-V4.2.spec
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           architecture: 'x64'
-      - name: Assert Intel architecture
+      - name: Validate sources and Intel architecture
         run: |
           test "$(uname -m)" = "x86_64"
-          python -c "import platform; assert platform.machine() == 'x86_64'"
-      - name: Install pinned dependencies
+          test -s index.html
+          test -s tests/browser_smoke.py
+          python -m py_compile server.py tests/*.py
+      - name: Install pinned binary dependencies
         run: |
-          python -m pip install --upgrade pip==25.3
           python -m pip install --only-binary=:all: -r requirements-macos-intel.txt
+          python -m pip check
       - name: Fetch and verify bundled model
         run: |
-          mkdir -p models/birefnet-general licenses
-          curl --fail --location --retry 5 --retry-all-errors 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-epoch_244.onnx' -o models/birefnet-general/birefnet-general.onnx
-          python - <<'PY'
+          mkdir -p models licenses
+          curl --fail --location --retry 5 --retry-all-errors 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-epoch_244.onnx' -o models/birefnet-general.onnx
+          python - <<'PYMODEL'
           import hashlib, pathlib
-          p=pathlib.Path('models/birefnet-general/birefnet-general.onnx')
-          assert p.stat().st_size > 900_000_000, f'model too small: {p.stat().st_size}'
-          h=hashlib.md5()
+          p=pathlib.Path('models/birefnet-general.onnx')
+          md5=hashlib.md5()
+          sha=hashlib.sha256()
           with p.open('rb') as f:
-              for b in iter(lambda:f.read(8*1024*1024), b''): h.update(b)
-          actual=h.hexdigest()
-          expected='7a35a0141cbbc80de11d9c9a28f52697'
-          assert actual == expected, f'MD5 mismatch: {actual}'
-          sha=hashlib.sha256(p.read_bytes()).hexdigest()
-          pathlib.Path('models/MODEL-MANIFEST.txt').write_text(
-              f'Model: BiRefNet General ONNX (epoch 244)\\nLicense: MIT\\nMD5: {actual}\\nSHA256: {sha}\\n')
-          PY
-          pip-licenses --format=plain-vertical > licenses/THIRD_PARTY_DEPENDENCIES.txt
-      - name: Run source offline inference acceptance
-        env:
-          HF_HUB_OFFLINE: '1'
-          TRANSFORMERS_OFFLINE: '1'
-          CBOX_TEST_NO_BROWSER: '1'
-        run: python tests/offline_smoke.py
+              for b in iter(lambda:f.read(8*1024*1024), b''):
+                  md5.update(b)
+                  sha.update(b)
+          assert md5.hexdigest() == '7a35a0141cbbc80de11d9c9a28f52697', md5.hexdigest()
+          pathlib.Path('models/MODEL-MANIFEST.txt').write_text(f'Model: BiRefNet General ONNX (epoch 244)\nLicense: MIT\nMD5: {md5.hexdigest()}\nSHA256: {sha.hexdigest()}\n')
+          PYMODEL
+          pip-licenses --format=plain-vertical --with-license-file --no-license-path > licenses/THIRD_PARTY_DEPENDENCIES.txt
+      - name: Offline source inference (deny all networking)
+        run: sandbox-exec -p '(version 1)(allow default)(deny network*)' python tests/offline_smoke.py
       - name: Build Intel app
         run: |
           python -m PyInstaller --clean --noconfirm C-BOX-V4.2.spec
-          file 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42'
-          lipo -info 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42'
-      - name: Run packaged app HTTP and inference acceptance
-        env:
-          HF_HUB_OFFLINE: '1'
-          TRANSFORMERS_OFFLINE: '1'
-          CBOX_TEST_NO_BROWSER: '1'
+          test "$(lipo -archs 'dist/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42')" = x86_64
+          codesign --verify --deep --strict 'dist/C-BOX 白底快速出图工作台.app'
+      - name: Test packaged app inference
         run: python tests/app_smoke.py
-      - name: Create DMG
+      - name: Install browser test tools (runner only)
         run: |
-          mkdir -p release
-          hdiutil create -volname 'C-BOX V4.2' -srcfolder 'dist/C-BOX 白底快速出图工作台.app' -ov -format UDZO 'release/C-BOX_白底快速出图工作台_V4.2_macOS_Intel.dmg'
+          python -m pip install playwright==1.49.1
+          python -m playwright install chromium
+      - name: Test original UI export
+        run: python tests/browser_smoke.py
+      - name: Create and verify DMG
+        run: |
+          mkdir -p release dmg-stage
+          ditto 'dist/C-BOX 白底快速出图工作台.app' 'dmg-stage/C-BOX 白底快速出图工作台.app'
+          ln -s /Applications dmg-stage/Applications
+          hdiutil create -volname 'C-BOX V4.2' -srcfolder dmg-stage -ov -format UDZO 'release/C-BOX_V4.2_macOS_Intel.dmg'
+          hdiutil verify 'release/C-BOX_V4.2_macOS_Intel.dmg'
+          mkdir -p /tmp/cbox-dmg-check
+          hdiutil attach -readonly -nobrowse -mountpoint /tmp/cbox-dmg-check 'release/C-BOX_V4.2_macOS_Intel.dmg'
+          trap 'hdiutil detach /tmp/cbox-dmg-check' EXIT
+          CBOX_APP_EXECUTABLE='/tmp/cbox-dmg-check/C-BOX 白底快速出图工作台.app/Contents/MacOS/CBOXV42' python tests/browser_smoke.py
+          shasum -a 256 'release/C-BOX_V4.2_macOS_Intel.dmg' > 'release/SHA256.txt'
       - uses: actions/upload-artifact@v4
         with:
           name: C-BOX-V4.2-macOS-Intel

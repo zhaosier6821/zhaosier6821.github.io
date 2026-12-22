@@ -10,14 +10,12 @@ datas = [
 ]
 binaries = []
 hiddenimports = []
-for package in ['rembg', 'onnxruntime', 'PIL', 'cv2', 'uvicorn', 'fastapi', 'multipart',
-                'pooch', 'pymatting', 'skimage', 'scipy', 'tqdm', 'jsonschema',
-                'platformdirs', 'networkx', 'imageio', 'tifffile', 'lazy_loader',
-                'packaging', 'coloredlogs', 'flatbuffers', 'sympy']:
+for package in ['onnxruntime', 'PIL', 'uvicorn', 'fastapi', 'multipart']:
     d, b, h = collect_all(package)
     datas += d
     binaries += b
     hiddenimports += h
+
 a = Analysis(['server.py'], pathex=[str(root)], binaries=binaries, datas=datas,
              hiddenimports=hiddenimports, hookspath=[], hooksconfig={}, runtime_hooks=[],
              excludes=['torch', 'torchvision', 'tensorflow', 'transformers', 'huggingface_hub'],
@@ -31,6 +29,6 @@ coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='CBOXV42')
 app = BUNDLE(coll, name='C-BOX 白底快速出图工作台.app', icon=None,
              bundle_identifier='com.cbox.garmentimage.v42', info_plist={
                'NSHighResolutionCapable': True,
-               'LSMinimumSystemVersion': '10.15',
+               'LSMinimumSystemVersion': '11.0',
                'CFBundleDisplayName': 'C-BOX 白底快速出图工作台',
              })
