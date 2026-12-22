@@ -87,7 +87,22 @@ function refine(data,alpha,w,h,opts={}){
     if(!fg&&opts.maxExpand!==undefined&&inDist[i]>opts.maxExpand*3)value=0;
     out[i]=value;
   }
-  return out;
+  // An embroidered/printed light mark touching the edge may resemble the
+  // backdrop. Bridge only tiny notches bounded on opposite sides by retained
+  // garment pixels, and only within the model's existing foreground.
+  const restored=out.slice(),reach=opts.binaryPrior?Math.min(12,Math.max(4,r)):Math.min(7,Math.max(3,Math.ceil(r*.5)));
+  for(let y=1;y<h-1;y++)for(let x=1,i=y*w+x;x<w-1;x++,i++){
+    if(out[i]>=128||alpha[i]<(opts.binaryPrior?160:165))continue;
+    let up=false,down=false,left=false,right=false;
+    for(let k=1;k<=reach;k++){
+      if(y>=k&&out[i-k*w]>=230)up=true;
+      if(y+k<h&&out[i+k*w]>=230)down=true;
+      if(x>=k&&out[i-k]>=230)left=true;
+      if(x+k<w&&out[i+k]>=230)right=true;
+    }
+    if(up&&down||left&&right)restored[i]=255;
+  }
+  return restored;
 }
 const api={refine};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CBOXEDGE=api;
 })(globalThis);

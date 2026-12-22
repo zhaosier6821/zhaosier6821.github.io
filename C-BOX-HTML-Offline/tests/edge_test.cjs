@@ -24,3 +24,9 @@ function test(name,fg,bg,shadow,offset,contrast=true){
 }
 test('dark jacket with background spill',[23,32,35],[245,245,244],[207,210,205],8);
 test('white garment on gray backdrop',[239,239,236],[169,170,172],[150,150,151],5);
+// A white marking touching a dark sleeve's silhouette must not be eaten.
+{
+ const w=100,h=100,n=w*h,rgb=new Uint8ClampedArray(n*4),a=new Uint8Array(n);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x;const inside=x>=20&&x<80&&y>=10&&y<90,logo=inside&&x>=74&&y>=46&&y<=50;rgb.set(inside?(logo?[229,231,230,255]:[30,40,42,255]):[222,228,229,255],i*4);a[i]=inside?250:0;if(logo)a[i]=215}
+ const m=refine(rgb,a,w,h,{radius:9});assert(m[48*w+78]>=230,'bright edge marking retained');assert(m[48*w+83]===0,'no background outside sleeve');
+}
