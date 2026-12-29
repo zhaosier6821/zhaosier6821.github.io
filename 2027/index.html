@@ -198,7 +198,7 @@ body .page-head{align-items:center;margin-bottom:23px}body .page-head h2{font:70
 #view>.toolbar .btn[data-value],.planner>.toolbar .btn{border:none;padding:6px 10px;font-size:13px;color:var(--muted)}
 #view>.toolbar .btn.green[data-value],.planner>.toolbar .btn.green{color:var(--green);background:var(--green2);font-weight:650}
 .planner,.journal-side,.journal-layout,.daily-area,.daily-extras-inner{min-width:0}.journal-layout{display:grid;gap:22px;align-items:start;grid-template-columns:minmax(0,1fr) 322px}.journal-side{grid-area:1/2}.planner{grid-area:1/1}
-.landscape{position:relative;overflow:hidden;margin-bottom:20px;border-radius:12px;background:#ebece2;color:#223d34;isolation:isolate;padding:23px 28px}.landscape svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.landscape h2{font:normal 46px/1.15 Georgia,"Noto Serif CJK SC",serif;margin:0;letter-spacing:-1px}.landscape small{font-size:13px;letter-spacing:.12em}.landscape p{font-size:12px;margin:6px 0 0}
+
 .planner>.toolbar:first-child{align-items:center}.planner [data-action=calendarLayout]:first-of-type{margin-left:auto}.planner [data-action=todaySop]{margin-right:auto}
 .calendar-grid.month.agenda-grid{min-width:0;display:grid;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .agenda-grid>.muted{padding:10px 0;font-size:12px;background:var(--sage-2)}
@@ -217,22 +217,46 @@ body .goal-annual-overview{border:0;background:var(--green2);padding:24px}.goal-
 body .editor-shell{max-width:940px;margin:auto}body .editor-shell textarea{line-height:1.9;font-size:16px}body .editor-shell .card{padding:clamp(16px,3vw,42px)}.rail-switch{background:none;color:var(--muted);border:0;margin-left:auto;padding:6px}
 @media(min-width:701px){body .app{grid-template-columns:210px minmax(0,1fr)}body .main{padding:0 clamp(20px,2.8vw,50px) 65px}body .app.slim{grid-template-columns:70px minmax(0,1fr)}.slim .brand :is(h1,svg),.slim .nav-label,.slim .side-bottom span[data-sync-status]{display:none}.slim .nav button{font-size:0;gap:0}.slim .nav{gap:12px}.slim .side-bottom{padding-left:4px}}
 @media(max-width:1190px){.journal-layout{display:flex;flex-direction:column}.journal-side,.planner{width:100%}.journal-side{display:contents}.planner{order:2}.daily-area{width:100%;margin:0}.journal-side>div:last-child{order:3;width:100%}}
-@media(max-width:700px){.landscape{padding:15px}.landscape h2{font-size:34px}.landscape svg{left:13%}.landscape p{max-width:160px}.calendar-grid.month.agenda-grid{min-width:640px}.matrix td,.matrix th{padding:9px 4px;font-size:11px}.matrix small{font-size:10px}#view[data-screen=reading]>.stack{grid-template-columns:1fr}.stats .stat-value{font-size:28px}body .stats .card{padding:10px}.main .mobile-head{margin-bottom:15px}.journal-layout{gap:14px}}
-@media(prefers-reduced-motion:no-preference){.page-head,.landscape,.editor-shell{animation:appear27 .18s ease-out}.bar i{animation:grow27 .4s ease-out;transform-origin:left}.btn,.nav button{transition:background .16s,color .16s}@keyframes appear27{from{opacity:.4;transform:translateY(3px)}}@keyframes grow27{from{transform:scaleX(0)}}}
+@media(max-width:700px){.calendar-grid.month.agenda-grid{min-width:640px}.matrix td,.matrix th{padding:9px 4px;font-size:11px}.matrix small{font-size:10px}#view[data-screen=reading]>.stack{grid-template-columns:1fr}.stats .stat-value{font-size:28px}body .stats .card{padding:10px}.main .mobile-head{margin-bottom:15px}.journal-layout{gap:14px}}
+@media(prefers-reduced-motion:no-preference){.page-head,.poster27,.editor-shell{animation:appear27 .18s ease-out}.bar i{animation:grow27 .4s ease-out;transform-origin:left}.btn,.nav button{transition:background .16s,color .16s}@keyframes appear27{from{opacity:.4;transform:translateY(3px)}}@keyframes grow27{from{transform:scaleX(0)}}}
 .studio-cover{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;margin-bottom:10px}.real-cover{padding:0;object-fit:cover}.toast.show{pointer-events:auto;background:#22372e;color:white;z-index:99}.toast .btn.undo27{color:#bfedd4;background:none;padding:2px 8px;border:none}
-html[data-theme=dark] .landscape{filter:brightness(.8)}html[data-theme=dark] .agenda-item{background:var(--sage-3);color:var(--ink)}html[data-theme=dark] .agenda-body{background:#234639;color:#c3f1d2}html[data-theme=dark] .agenda-reading{background:#41364e;color:#eddbff}html[data-theme=dark] .agenda-media{background:#283e56;color:#cae4ff}
-@media(max-width:700px){.toast{bottom:90px}.calendar-grid.month.agenda-grid{min-width:0}.calendar-grid.month .day-col.calendar-plan-day{min-height:66px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:start;justify-content:center;gap:2px;padding:4px 1px}.agenda-day-head{width:100%;justify-content:center}.agenda-grid .agenda-day-head .agenda-add{display:none}.agenda-grid .day-col .agenda-item{width:6px;height:6px;background:currentColor;padding:0;overflow:hidden}.agenda-grid .agenda-item span{display:none}.journal-side>div:last-child{margin:0}.journal-side .daily-sop-row{padding:10px 0}.landscape svg{width:120%;left:1%}.landscape p{background:#ebece2;width:fit-content}.planner>.toolbar .btn{font-size:12px;padding:5px 6px}}
+html[data-theme=dark] .agenda-item{background:var(--sage-3);color:var(--ink)}html[data-theme=dark] .agenda-body{background:#234639;color:#c3f1d2}html[data-theme=dark] .agenda-reading{background:#41364e;color:#eddbff}html[data-theme=dark] .agenda-media{background:#283e56;color:#cae4ff}
+@media(max-width:700px){.toast{bottom:90px}.calendar-grid.month.agenda-grid{min-width:0}.calendar-grid.month .day-col.calendar-plan-day{min-height:66px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:start;justify-content:center;gap:2px;padding:4px 1px}.agenda-day-head{width:100%;justify-content:center}.agenda-grid .agenda-day-head .agenda-add{display:none}.agenda-grid .day-col .agenda-item{width:6px;height:6px;background:currentColor;padding:0;overflow:hidden}.agenda-grid .agenda-item span{display:none}.journal-side>div:last-child{margin:0}.journal-side .daily-sop-row{padding:10px 0}.planner>.toolbar .btn{font-size:12px;padding:5px 6px}}
 .journal-side>div:last-child .section-title{display:flex;flex-wrap:wrap;justify-content:flex-start}.journal-side>div:last-child .section-title h3{flex-basis:100%;font-size:15px}.journal-side>div:last-child .section-title button{white-space:nowrap}
 #view[data-screen=reading]>.stack>.card:first-child{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:none;border:0;padding:0 0 5px}#view[data-screen=reading]>.stack>.card:first-child :is(.section-title,.caption){margin:0}#view[data-screen=reading]>.stack>.card:first-child>.btn{margin-left:auto}.book-notes>.empty{border:0;padding:5px 0;text-align:left}.bookprint:not(.real-cover){font-size:14px;padding:9px;text-wrap:balance}.book-notes{padding-top:8px}.bookprint~.toolbar .btn.green:nth-child(2){background:var(--green2);color:var(--green)}
 @media(min-width:701px) and (max-width:1000px){#view[data-screen=reading]>.stack{grid-template-columns:1fr}}
-@media(max-width:700px){.landscape svg{width:100%;left:5%}.landscape h2{font-size:29px}.journal-side .daily-sop-heading .caption{white-space:normal}.planner .agenda-grid .day-col .agenda-item{width:6px;height:6px;min-height:0;min-width:0;padding:0}.planner .agenda-grid .day-col .agenda-item .agenda-text{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:700px){.journal-side .daily-sop-heading .caption{white-space:normal}.planner .agenda-grid .day-col .agenda-item{width:6px;height:6px;min-height:0;min-width:0;padding:0}.planner .agenda-grid .day-col .agenda-item .agenda-text{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+html:not([data-theme=dark]){--bg:#f9f8ef;--paper:#fffef8;--ink:#16213a;--muted:#515e76;--line:#cbd1da;--green:#064ce0;--green2:#dceaff;--jade-2:#eef5ff;--jade-3:#dbeaff;--jade-4:#c4ddff;--jade-6:#a2caff;--jade-7:#76aaff;--jade-8:#508cfb;--jade-9:#1558ec;--jade-10:#1048dc;--jade-11:#103cc0;--jade-12:#122858;--sage-2:#f4f5f9;--sage-3:#edf1fa;--sage-4:#dce1ec}
+html[data-theme=dark]{--bg:#111729;--paper:#1b233b;--ink:#fffbe7;--line:#424e69;--green:#93beff;--green2:#283e70;--jade-9:#175cde;--jade-11:#a4caff;--jade-2:#25345a;--sage-3:#25314e;--sage-4:#354465;--muted:#bec8e1}
+html body{background-color:var(--bg);background-image:radial-gradient(#8392b22b .8px,transparent .9px);background-size:13px 13px}
+body .sidebar{border-right:1.5px solid var(--ink);padding-top:20px}.brand h1{font:900 22px/1.1 sans-serif;transform:rotate(-4deg)}.brand small{color:var(--green);font:bold 13px monospace}.mark27{width:41px;transform:rotate(7deg)}
+.nav .nav-label{font:600 11px monospace;letter-spacing:1px;padding-top:16px}.nav button{border-radius:4px;font-weight:500}.nav button.active{background:#145bf5;color:white;box-shadow:2px 2px 0 #132142}.nav button.active:after{content:"";width:7px;height:7px;background:#ffec46;margin-left:auto}.slim .nav button.active:after{display:none}
+.main .topbar{min-height:60px;margin-bottom:19px;border-color:var(--ink)}.main .calendar-trigger input{font:bold 14px monospace}.side-bottom .avatar{background:#ffabd4;color:#15203c}
+body .btn.green,body .mobile-nav .plus{background:#1258ef;color:white;border:1px solid #152142;box-shadow:2px 2px #152142}body .btn.green:hover{background:#003aca;transform:translateY(-1px)}body .btn,body .btn.small,body .field{border-radius:5px}
+body .card,body .item-card,body .stage,body .book-card,body .modal{border-radius:6px}
+body .page-head h2,#view:is([data-screen=thoughts],[data-screen=timeline]) :is(h4,h3){font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-weight:900;letter-spacing:-.035em}
+body .page-head h2{width:fit-content;position:relative;isolation:isolate;transform:rotate(-1deg);font-size:32px}body .page-head h2:before{content:"";position:absolute;inset:62% -5px 4% 0;background:var(--accent27,#ffb3d6);transform:rotate(-2deg);z-index:-1}html[data-theme=dark] .page-head h2:before{opacity:.38}
+[data-screen=fitness],[data-screen=review]{--accent27:#b8ef72}[data-screen=reading],[data-screen=analysis]{--accent27:#ffea58}[data-screen=media],[data-screen=timeline]{--accent27:#7de1ff}
+body .stat-value,.goal-annual-number,.daily-sop-count strong{font-family:"Arial Black",Arial,sans-serif;font-weight:900;letter-spacing:-.055em;font-style:italic}
+body .goal-annual-overview,body .stats{border:1.5px solid var(--ink);border-radius:5px;box-shadow:3px 3px var(--ink)}body .goal-annual-overview{background:#1258ef;color:white}.goal-annual-overview :is(.muted,.caption,.goal-annual-footer){color:#f1f6ff}.goal-annual-overview .goal-annual-number{color:#ffed55}.goal-annual-overview .bar{background:#063daf}.goal-annual-overview .bar i{background:#ffed55}
+body .stats .card:nth-child(odd) .stat-value{color:var(--green)}.bookprint:not(.real-cover){background:#1758ec;transform:rotate(-4deg);font-weight:700}.card:nth-child(3n) .bookprint:not(.real-cover){background:#ffabd4;color:#142a55}.card:nth-child(3n+1) .bookprint:not(.real-cover){background:#c4ed79;color:#132858}
+body .stage{border-top:5px solid #85afff}.stage:nth-child(2n){border-top-color:#ffadd0}.stage:nth-child(3n){border-top-color:#b6e97a}
+.journal-side .daily-sop-card{border:1.5px solid var(--ink);box-shadow:3px 3px var(--ink)}.daily-sop-heading h3{display:inline-block;background:#ffea54;color:#101e3c;transform:rotate(-3deg);padding:0 6px;margin:0 0 7px}.journal-side .daily-sop-row .btn{background:var(--green2);color:var(--green)}.daily-extras summary strong{border-bottom:3px solid #ffa7cd}
+.calendar-grid.month.agenda-grid{border-radius:5px;border:1px solid var(--ink)}.agenda-grid>.muted{background:var(--green2);color:var(--green);font-weight:700}.agenda-grid .day-col .agenda-date.is-today{background:#ffdf35;color:#10204a;border-radius:50%}.calendar-plan-day.outside-cell.selected-cell{opacity:1}
+.poster27{height:166px;position:relative;background:#0c64f9;isolation:isolate;overflow:hidden;margin-bottom:22px;border:1.5px solid #0e1b3c;box-shadow:4px 4px #111d39;border-radius:5px;color:white;display:flex;flex-direction:column;justify-content:center;padding:0 3.5%;background-image:linear-gradient(#aaddff24 1px,transparent 1px),linear-gradient(90deg,#aaddff24 1px,transparent 1px),linear-gradient(115deg,#164bf7,#008ffc);background-size:24px 24px,24px 24px,100% 100%}
+.poster27:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background:radial-gradient(#101e50 1px,transparent 1px) 0 0/4px 4px;z-index:-1}
+.poster27 h2{display:flex;align-items:center;gap:14px;margin:0;font-size:clamp(35px,4.5vw,68px);font-weight:900;letter-spacing:-.075em;line-height:1.2;width:fit-content;color:#fffcee;transform:rotate(-3deg);text-shadow:3px 4px #112559}.poster27 h2 b{font:italic 900 1.42em/.95 Arial,sans-serif;color:#ffeb47;letter-spacing:-.095em}.poster27 h2 i{font-style:normal;transform:rotate(7deg);display:inline-block;background:#ffabd0;color:#162244;padding:0 .08em .06em;text-shadow:none;border:2px solid #162244;box-shadow:3px 3px #162244}
+.poster27 small{font:bold 14px monospace;letter-spacing:.09em}.poster27 p{width:fit-content;margin:10px 0 0;background:#fffbe9;color:#102351;border:1px solid #14224a;padding:2px 9px;font-weight:650;font-size:12px;transform:rotate(-1deg)}.poster27>svg{position:absolute;right:1%;width:56%;height:100%;z-index:-1}
+@media(max-width:950px){.poster27{height:128px}.poster27 h2{font-size:32px;gap:8px}.poster27>svg{right:-5%}}
+@media(max-width:700px){.poster27{height:123px;margin-bottom:15px}.poster27 h2{font-size:clamp(19px,5.9vw,32px);gap:5px;text-shadow:2px 2px #162244}.poster27 small,.poster27 p{font-size:10px}.poster27>svg{width:75%;right:-18%}.poster27 p{padding:2px 5px}body .page-head h2{font-size:25px}}
+.nav .ico{width:26px;flex:none}.nav button{padding:7px 11px;gap:11px}.nav button:nth-child(even) .doodle{transform:rotate(5deg)}.nav button:nth-child(odd) .doodle{transform:rotate(-4deg)}.slim .nav button{padding:7px}.mobile-nav .doodle{display:block}body .mobile-nav .plus,body .mobile-nav .plus b{background:none;box-shadow:none;border:0;color:var(--ink)}.mobile-nav button.active .doodle{transform:rotate(-9deg) scale(1.1)}@media(prefers-reduced-motion:no-preference){.nav .doodle{transition:transform .18s ease}.nav button:hover .doodle{transform:rotate(-12deg) scale(1.13)}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><svg class="mark27" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#265e4d"/><circle cx="25" cy="12" r="4" fill="#f0ab6e"/><path d="M5 23Q13 10 21 21T36 20M6 28Q14 18 21 26T34 26" fill="none" stroke="#fff" stroke-width="2"/></svg><h1>涧水<br><small>2027</small></h1><button class="rail-switch" aria-label="折叠或展开导航" data-action="rail"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14"/></svg></button></div>
+ <div class="brand"><svg class="mark27" viewBox="0 0 44 44" aria-hidden="true"><path fill="#ffea43" stroke="#10204b" stroke-width="2" d="M5 2h34v6h4v28h-6v6H7v-6H1V8h4z"/><path fill="#12214a" d="M13 10h5v11h-5zm13 0h5v11h-5zM8 25h5v4h5v3h9v-4h5v-4h4v6h-4v4h-5v3H17v-3h-5v-4H8z"/></svg><h1>涧水<br><small>2027</small></h1><button class="rail-switch" aria-label="折叠或展开导航" data-action="rail"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14"/></svg></button></div>
  <nav class="nav" id="sideNav" aria-label="主导航"></nav>
  <div class="side-bottom"><span class="avatar">涧</span><span data-sync-status>仅本机</span></div>
 </aside>
@@ -432,6 +456,26 @@ function goals(){
  let details=keys.map(k=>{let r=periods[k],controls=k==='week'?add('tasks','＋ 安排行动'):k==='month'?add('projects','＋ 月度项目','data-period="'+anchor.slice(0,7)+'"'):k==='quarter'?btn('编辑季度方向','new','data-kind="quarterEdit"','green'):'';return '<section class="goal-detail-section" id="goal-detail-'+k+'"><div class="goal-period-head"><div><h3>'+goalNames[k]+' · 计划与行动</h3><p class="caption">'+goalRangeTitle(k,r)+'</p></div>'+controls+'</div>'+{week,month,quarter,plan}[k](true)+'</section>'}).join('');
  return head('总目标进度','四个周期的目标进度随顶部所选日期同步更新。',btn('编辑数量目标','new','data-kind="targets"','secondary small'))+annual+'<div style="overflow:auto;border-radius:12px">'+summaries+'</div><h3 class="goal-detail-title">周期计划与行动</h3>'+details;
 }
+function popCover(anchor,counts){
+return '<header class="poster27"><small>'+anchor.slice(0,4)+' / 涧水</small><h2><b>'+anchor.slice(5,7)+'</b><span>月<i>计</i>划</span></h2>'+(counts?'<p>'+counts.replace(' · ','')+'</p>':'')+`<svg viewBox="0 0 560 180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".38" stop-color="#7384b6"/><stop offset=".52" stop-color="#fbffff"/><stop offset=".73" stop-color="#8a9fc9"/><stop offset="1" stop-color="#fff"/></linearGradient><pattern id="race" width="20" height="20" patternUnits="userSpaceOnUse"><path fill="#fffbdc" d="M0 0h10v10H0zM10 10h10v10H10z"/></pattern><path id="spark" d="M0-19Q2-2 18 0Q2 2 0 19Q-2 2-18 0Q-2-2 0-19" fill="#fff65a" stroke="#14244d" stroke-width="1.4"/></defs>
+<path fill="url(#race)" d="M450 0h110v20H450zM0 160h100v20H0z"/>
+<ellipse cx="280" cy="93" rx="221" ry="39" fill="none" stroke="url(#silver)" stroke-width="5" transform="rotate(-12 280 93)"/>
+<use href="#spark" x="133" y="39"/><use href="#spark" x="397" y="133"/><use href="#spark" x="70" y="123"/>
+<g stroke="#b8ff89" stroke-width="4"><path d="M39 44h24m-12-12v24M477 70h22m-11-11v22"/></g>
+<path stroke="#fffad7" stroke-width="3" d="M127 82h67m-89 8h63m-10-23h42"/>
+<g stroke="#101e40" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="267" cy="164" rx="98" ry="5" fill="#0c3fb9" stroke="none"/>
+<g fill="none" stroke-width="8"><path d="M276 100q-37 69-78 26M301 102q41-1 44 37M235 75q-27-32-48 19M324 68q39 12 51-23"/></g>
+<g fill="#ffb3d6" stroke-width="3.5"><path d="M209 127l-14-13-23 28q-7 15 7 17l11-1 2-14z"/><path d="M332 135l22-6q12-20 26-8l4 10-44 26z"/></g>
+<path d="M174 140l25-26m142 39 42-25" fill="none" stroke="#fffce3" stroke-width="5"/>
+<g fill="#fffdea" stroke-width="3"><path d="M190 84q-20-9-23 4-2 6 5 7-5 10 4 11 6 8 16-5 7 2 10-6t-12-11M365 44q-7-16 1-17 6-1 8 5 7-23 14-15 3 3-1 12 15-4 11 7 4 9-12 16l-15 2z"/></g>
+<g transform="rotate(-13 281 73)" stroke-width="3.5"><path fill="#ffbcd5" d="M230 35l11-11h86l12 13 7 57-15 18H226l-10-15z"/><path fill="#fffbe6" d="M236 32l9-9h72l12 10 4 49-10 13h-92l-7-10z"/><path fill="none" d="M232 96l-6 15m97-16 7 15"/>
+<text x="245" y="45" font-family="monospace" font-weight="900" font-size="15" fill="#102049" stroke="none">ESC</text>
+<g fill="white" stroke-width="2.6"><ellipse cx="287" cy="55" rx="12" ry="19"/><ellipse cx="311" cy="54" rx="12" ry="19"/></g><g fill="#132046" stroke="none"><ellipse cx="292" cy="58" rx="6" ry="11"/><ellipse cx="316" cy="57" rx="6" ry="11"/></g>
+<path fill="#132046" d="M250 64q22 18 51 10-38 29-51-10z"/><path stroke="#ff809f" stroke-width="5" d="M243 56l10 1"/></g>
+<path fill="#f7ff65" stroke-width="3" stroke-linejoin="miter" d="M440 87v57h8v-8h9v10h5v11h12v-13h-5v-13h18v-6h-8v-7h-8v-7h-8v-7h-8v-7h-8V87z"/></g></svg></header>`;
+}
 function calendar(monthlyPosts=false){
  let anchor=!monthlyPosts&&calendarAnchor&&selected===today()?calendarAnchor:selected,a=monthStart(anchor),b=monthEnd(anchor),start=weekStart(a),end=shift(weekStart(shift(b,-1)),7),cache=new Map(),days=dates(start,end),agenda=new Map(days.map(s=>[s,agendaForDay(s,cache)])),postsTarget=publishSlots(anchor).length;
  let controls=toolbar(btn('‹ 上个月','calendarMonthStep','data-value="-1"')+btn('下个月 ›','calendarMonthStep','data-value="1"')+btn('回到今天','todaySop')+(anchor.slice(0,4)!=='2027'?btn('2027年计划','goDate','data-page-to="'+(monthlyPosts?'media':'calendar')+'" data-date="2027-01-01"','green'):'')+tab('月历','月历','calendarLayout',calendarLayout)+tab('日程列表','日程列表','calendarLayout',calendarLayout));
@@ -442,9 +486,7 @@ function calendar(monthlyPosts=false){
  let body=calendarLayout==='日程列表'?'<div class="agenda-list-view">'+dates(a,b).map(s=>card(s+' · '+['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][date(s).getDay()],filteredAgenda(agenda.get(s),monthlyPosts).map(x=>agendaItem(x,false)).join('')||empty('暂无计划'),btn('＋',monthlyPosts?'postOn':'taskOn','data-date="'+s+'"'))).join('')+'</div>':'<div class="plan-cal-scroll"><div class="calendar-grid month agenda-grid">'+['一','二','三','四','五','六','日'].map(x=>'<div class="muted" style="text-align:center">'+x+'</div>').join('')+days.map(s=>calendarDayCell(s,agenda.get(s),{postsOnly:monthlyPosts,outside:s<a||s>=b})).join('')+'</div></div>';
  const detail='<div style="margin-top:14px">'+calendarDetails(selected,agenda.get(selected)||agendaForDay(selected,cache),monthlyPosts)+'</div>';
  if(monthlyPosts)return head('内容发布日历',anchor.slice(0,7)+counts)+controls+body+detail;
- let hills=['#c6d1bf','#99b1a0','#648b79','#386651'].map((color,i)=>{
- let points=Array.from({length:401},(_,n)=>{let x=2*n+200,y=142-(x-200)*.117+22*i+Math.sin(x*.015+i*3)*19+Math.sin(x*.041+i*4)*4+Math.sin(x*.33)*1.2+Math.sin(x*2.2+i)*1.4;return x+','+y.toFixed(1)});return '<polygon fill="'+color+'" points="200,150 '+points.join(' ')+' 1000,150"/>'}).join('');
- return '<header class="landscape"><svg aria-hidden="true" viewBox="0 0 1000 150" preserveAspectRatio="none"><circle cx="680" cy="50" r="24" fill="#df8657"/>'+hills+'<path d="M550 46q6-1 9 4 2-6 9-7m16-14q5 0 7 4 1-4 7-5" fill="none" stroke="#364f46" stroke-width="1.5"/></svg><small>计划日历</small><h2>'+anchor.slice(0,4)+' / '+anchor.slice(5,7)+'</h2><p>'+counts.replace(' · ','')+'</p></header>'+(storageError?'<div class="banner">'+esc(storageError)+'</div>':'')+'<div class="journal-layout"><div class="journal-side"><div class="daily-area">'+dailySopCard(selected)+dailyExtras()+'</div>'+detail+'</div><div class="planner">'+controls+filters+body+'</div></div>';
+ return popCover(anchor,counts)+(storageError?'<div class="banner">'+esc(storageError)+'</div>':'')+'<div class="journal-layout"><div class="journal-side"><div class="daily-area">'+dailySopCard(selected)+dailyExtras()+'</div>'+detail+'</div><div class="planner">'+controls+filters+body+'</div></div>';
 }
 
 function coverArt(r,book=false){
@@ -587,20 +629,27 @@ meta=readStore(SYNC,{});meta[scope]={base:resolved.payload,at:stamp};meta.active
 function showConflict(){if(!conflict)return;let c=conflict;modal(c.account?'云端账户已改变':'同步冲突','<p>两端都修改的记录需要选择保留哪一版。其他未冲突记录会合并；选择前会保存本机备份，并保留云端副本。</p>'+(c.paths?'<div style="max-height:180px;overflow:auto">'+c.paths.map(x=>'<p class="muted">'+esc(x)+'</p>').join('')+'</div>':'')+'<div class="toolbar">'+btn('冲突项保留本机','resolveSync','data-value="local"','green')+btn('冲突项保留云端','resolveSync','data-value="remote"')+'</div>')}
 document.addEventListener('click',async e=>{let b=e.target.closest('[data-action=resolveSync]');if(!b)return;if(!snapshot('解决同步冲突前')){toast('备份失败，已暂停同步');return}closeModal();await syncCloud(true,b.dataset.value)});
 const navPaths={
-calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
-goals:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12l8-8',
-media:'M3 5h18v14H3zM10 9l5 3-5 3z',
-fitness:'M3 9v6M6 6v12M6 12h12M18 6v12M21 9v6',
-reading:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
-thoughts:'M12 5H4v16h16v-8M9 15l1-4 9-9 3 3-9 9z',
-analysis:'M4 20V4m0 16h17M8 16v-5m5 5V6m5 10V9',
-review:'M3 5v6h6M3 11a9 9 0 1 1 2 7M12 7v6l3 2',
-timeline:'M6 3v18M3 8h6M3 16h6M13 8h8m-8 8h6',
-search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
-trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
-settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'};
-function navGlyph(p){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="'+navPaths[p]+'"/></svg>'}
-function boot(){document.querySelector('#sideNav').innerHTML=groups.map(([group,ps])=>'<div class="nav-label">'+group+'</div>'+ps.map(p=>'<button data-page="'+p+'" title="'+labels[p]+'"><span class="ico" aria-hidden="true">'+navGlyph(p)+'</span>'+labels[p]+'</button>').join('')).join('');if(!storageError){let prior=readStore(BACKUP,[]);if(!prior.some(x=>x.at.slice(0,10)===new Date().toISOString().slice(0,10)))snapshot('每日自动备份');let cutoff=Date.now()-30*86400000;if(data.trash.some(x=>Date.parse(x.at)<cutoff)){if(snapshot('回收站到期前备份'))data.trash=data.trash.filter(x=>Date.parse(x.at)>=cutoff)}writeStore(KEY,data)}
+calendar:['#ffabc9','M4 8Q14 6 27 5L29 26Q15 29 5 28Z','M4 13L27 11M9 4L10 9M21 2L22 8M12 17v2m8-3v2M12 22q5 5 10-1'],
+goals:['#ffed58','M28 16C29 31 4 34 3 17S26-1 28 16Z','M22 16c0 10-14 10-14 1S22 7 22 16ZM15 17L26 5M23 8l1-6m-1 6 7-1'],
+media:['#a9e8ff','M3 10L20 9L21 14L29 9L28 25L21 21L20 26L4 27Z','M6 9C-1 2 12-1 12 8C10 0 24 0 18 9M21 14v7M10 15l5 3-5 4Z'],
+fitness:['#bcf97b','M3 10L8 8L10 13L20 10L19 5L24 3L29 19L24 21L22 16L12 19L13 24L8 26Z','M2 15l2 8M28 6l2 7M14 9l-2-4m5 3 1-5M15 22v1m5-2v1M15 26q4 4 7-1'],
+reading:['#ffec69','M2 6Q10 4 16 9Q22 3 29 5L28 25Q22 23 16 28Q10 24 4 26Z','M16 9Q15 17 16 28M7 12v2m5-1v2M7 18q3 4 6 1M20 12l6-2m-6 7 5-2'],
+thoughts:['#ffc1e5','M9 23C-4 19 2 3 16 4S35 23 18 24L8 29Z','M8 14q2-5 4 0t4-1 4-1 4 1'],
+analysis:['#91ddff','M4 28L3 16L10 15L11 20L16 20L15 11L21 10L22 14L27 13L29 27Z','M4 10Q13 10 22 2M16 2h7l-1 6M10 19v8m12-13 1 12'],
+review:['#ffb46b','M7 11C15-2 31 7 29 18Q26 32 10 26L12 21Q23 24 23 15Q21 6 12 14L17 18L3 19L3 5Z','M9 25l-3 3m-1-6-3 1'],
+timeline:['#dab9ff','M4 4L28 6L26 29L2 26Z','M8 9l15 1-1 12-16-2ZM7 19l5-5 4 4 3-2 3 4M19 13h.6'],
+search:['#95eddd','M19 21C8 28-2 13 7 6S29 6 23 17L30 24L26 29Z','M9 12q1-4 6-4M13 16q3 2 5-2M19 21l4-4'],
+trash:['#ffafbc','M6 10L26 8L25 28L10 29Z','M3 7L28 4M11 6L12 2L19 2L20 5M12 15l1 7m6-8 1 8'],
+settings:['#b1cfff','M11 7L14 2L19 3L20 8L26 6L29 11L25 16L29 20L26 25L21 24L18 30L12 29L11 24L5 25L2 20L6 15L3 10L6 6Z','M21 16C21 23 10 23 11 16S21 10 21 16Z'],
+quick:['#ffeb54','M11 4L19 3L20 12L29 11L30 19L20 20L21 29L12 30L11 20L3 21L2 13L11 12Z',''],
+workspaces:['#9ae5ff','M3 6H12L16 10L29 9L27 26L4 28Z','M4 14l24-2M11 18v2m8-3v2m-8 4q5 3 9-1'],
+more:['#ffbedd','M4 26C2 17 8 16 11 15C1 1 29-3 22 14Q30 16 29 27Z','M13 8v2m5-2v2M14 13q3 2 5-1M11 21l1 5m11-5-1 5']
+};
+function navGlyph(p){
+ const [fill,shape,lines]=navPaths[p];
+ return '<svg class="doodle" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#132143" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"><path d="'+shape+'" fill="'+fill+'" stroke="#fffdf4" stroke-width="4"/><path d="'+shape+'"/><path d="'+lines+'"/></svg>'
+}
+function boot(){document.querySelectorAll('.mobile-nav button').forEach(b=>{b.querySelector('b').innerHTML=navGlyph(b.dataset.page||'quick')});document.querySelector('#sideNav').innerHTML=groups.map(([group,ps])=>'<div class="nav-label">'+group+'</div>'+ps.map(p=>'<button data-page="'+p+'" title="'+labels[p]+'"><span class="ico" aria-hidden="true">'+navGlyph(p)+'</span>'+labels[p]+'</button>').join('')).join('');if(!storageError){let prior=readStore(BACKUP,[]);if(!prior.some(x=>x.at.slice(0,10)===new Date().toISOString().slice(0,10)))snapshot('每日自动备份');let cutoff=Date.now()-30*86400000;if(data.trash.some(x=>Date.parse(x.at)<cutoff)){if(snapshot('回收站到期前备份'))data.trash=data.trash.filter(x=>Date.parse(x.at)>=cutoff)}writeStore(KEY,data)}
 render();scheduleSync(500);setInterval(()=>{if(lastAutoDay!==today()){if(selected===lastAutoDay)selected=today();lastAutoDay=today();if(!editing)render()}if(data.settings.autoSync&&navigator.onLine&&!editing)scheduleSync(200)},30000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
