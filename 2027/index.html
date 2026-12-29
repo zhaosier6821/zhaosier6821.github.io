@@ -282,6 +282,57 @@ body .poster27{height:auto;min-height:156px;padding:18px 4%}.poster27 .monthTitl
 .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .modal .dialog-head h3{margin:0;overflow-wrap:anywhere}
 .dialog-head .btn,#pClose,.editor-toolbar .btn:last-child{margin-left:auto;flex-shrink:0;white-space:nowrap}
+@media(max-width:700px){
+/* Keep native WebKit date controls within their grid track. */
+.form-grid>label,.form-grid .field{min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+form input.field:is([type=date],[type=time],[type=month],[type=datetime-local]){
+ display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+ -webkit-appearance:none;appearance:none;text-align:left;min-height:44px
+}
+form input.field::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
+ html{-webkit-text-size-adjust:100%;scroll-padding-block:112px calc(96px + env(safe-area-inset-bottom))}
+ body .main{padding:10px 13px calc(100px + env(safe-area-inset-bottom))}
+ .mobile-head{gap:8px}
+ .mobile-head .statusline{min-width:0;overflow-wrap:anywhere}
+ .mobile-nav button{min-width:0}
+ body .form-grid{grid-template-columns:minmax(0,1fr)}
+ .form-grid>*,.quick-panel>*,.toolbar>*,.row-actions>*,.list-row>*,.daily-sop-heading>*,.daily-sop-row>*,.grid>*,.item-grid>*{min-width:0;max-width:100%}
+ body #view .field,body .modal .field{font-size:16px!important;max-width:100%;min-height:44px}
+ body #view form .field:not(textarea){height:46px;padding:9px 11px;line-height:1.4}
+ .field-label{font-size:13px}
+ .editor-shell .page-head{margin-bottom:10px}
+ body .editor-toolbar{gap:6px;margin-bottom:10px;padding:6px 0;justify-content:flex-start}
+ .editor-toolbar .editor-meta{flex:1;text-align:center;min-width:0;line-height:1.4}
+ .editor-toolbar .btn,.dialog-head .btn,.daily-sop-footer .btn{min-height:40px;white-space:nowrap}
+ body .editor-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .editor-toolbar .btn:first-child{justify-self:start}
+ .editor-toolbar .btn:last-child{grid-area:1/3}
+ .editor-toolbar .btn:not(:first-child):not(:last-child){padding-inline:4px}
+ .editor-toolbar .btn[data-action=reviewAction]{grid-column:1/-1}
+ .editor-toolbar .editor-meta{font-size:11px}
+ .editor-toolbar:not(:has(.btn:nth-child(4))){grid-template-columns:auto 1fr auto}
+ body .mobile-nav{background:var(--paper)}
+ #editForm button[type=submit]{min-height:48px;margin-top:10px}
+ .modal-back{padding:14px}
+ .modal-back .modal{padding:16px;max-height:calc(100dvh - 40px);overscroll-behavior:contain}
+ .modal .dialog-head{position:sticky;top:-16px;background:var(--paper);padding:10px 0;z-index:2}
+ .quick-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-panel button{min-height:46px}
+ .prompter{display:flex;flex-direction:column;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+ .prompter-controls{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6px;margin-bottom:12px}
+ .prompter-controls label{display:flex;align-items:center;gap:5px}
+ .prompter-controls input{flex:1;min-width:0}
+ #pClose{grid-area:1/2}
+ .prompter-text{min-height:0;overflow-wrap:anywhere}
+ #view :is(.card,.item-card,.list-row,.noteCopy,.daily-sop-label),.modal{overflow-wrap:anywhere}
+ .daily-area .daily-sop-row{grid-template-columns:18px minmax(0,1fr) auto}
+ .daily-area .daily-sop-row .btn{min-height:38px;font-size:12px}
+ .planner .toolbar .btn,.planner .pick27 summary,.pickBox button,#view>.toolbar .btn[data-value]{min-height:38px}
+ .planner .pick27 .pickBox{top:calc(100% + 6px)}
+ .stage-board{grid-auto-columns:84%;scroll-snap-type:x proximity}
+ .stage-board>section{scroll-snap-align:start}
+ .stage-board,.heatmap{max-width:100%;overscroll-behavior-x:contain}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 </head>
