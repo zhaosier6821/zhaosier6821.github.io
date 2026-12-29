@@ -30,9 +30,23 @@ check("agendaForDay('2027-01-04').some(x=>x.id==='manual-calendar')&&agendaForDa
 check("contentSchedule('2027-01-01').filter(x=>!x.phase).length===6");check("contentSchedule('2027-01-01').some(x=>x.id==='scheduled-calendar'&&x.date==='2027-01-07')");
 check("contentSchedule('2027-01-01').some(x=>x.id==='scheduled-calendar'&&x.date==='2027-01-05'&&x.phase==='production')");
 check("(()=>{let before=JSON.stringify(data);selected='2027-01-04';let markup=calendar();return markup.includes('个人任务')&&markup.includes('项目截止')&&markup.includes('本月计划发布 6 条')&&markup.includes('阅读 20 页')&&weekCalendar().includes('自定义调休')&&before===JSON.stringify(data)})()");
-check("(()=>{calendarFilter='body';let ok=calendar().includes('自定义调休')&&!calendar().includes('个人任务');calendarFilter='全部';return ok})()");
+check("(()=>{calendarFilter='body';let grid=calendar().split('plan-cal-scroll')[1];let ok=grid.includes('自定义调休')&&!grid.includes('个人任务');calendarFilter='全部';return ok})()");
 run("data=preserveCalendarSnapshot;selected=today();calendarFilter='全部';");
 console.log('PASS: generated 2027 calendar, monthly quotas, weekly training, recovery, daily SOP, review, projects, edits and no duplicate data writes');
+// Unified navigation, real SOP card in calendar, and period switching preserve data.
+check("groups[0][1].join(',')==='calendar'&&groups[1][1].join(',')==='goals'");
+check("(()=>{let html=calendar();return html.includes('每日 SOP')&&html.includes('记录读书笔记')&&!html.includes('本月方向 ·')&&html.includes('今日状态与重点行动')})()");
+check("(()=>{selected='2027-01-04';goalPeriod='plan';let html=goals();return html.includes('总目标进度')&&html.includes('周目标')&&html.includes('月目标')&&html.includes('季度规划')&&html.includes('年度规划')&&html.includes('年度进度')})()");
+await click({page:'goals'});check("page==='goals'");
+await click({action:'goalPeriod',value:'week'});check("goalPeriod==='week'&&goals().includes('训练核销')&&!goals().includes('本周执行日历')");
+await click({action:'goalPeriod',value:'month'});check("goalPeriod==='month'&&goals().includes('本月方向')&&goals().includes('本月关键项目')");
+await click({action:'goalPeriod',value:'quarter'});check("goals().includes('季度方向')");
+await click({action:'goalPeriod',value:'plan'});check("goals().includes('年度进度')");
+await click({action:'goDate',pageTo:'month',date:'2027-02-01'});check("page==='goals'&&goalPeriod==='month'&&selected==='2027-02-01'");
+await click({action:'goDate',pageTo:'home',date:'2027-01-05'});check("page==='calendar'&&selected==='2027-01-05'&&calendar().includes('每日 SOP')");
+await click({action:'calendarDay',date:'2027-01-06'});check("selected==='2027-01-06'&&calendar().includes('身体 · 恢复')");
+run("selected=today();calendarAnchor=today()<'2027-01-01'?'2027-01-01':null;");await click({page:'goals'});await click({page:'calendar'});check("selected===today()&&page==='calendar'");
+console.log('PASS: unified navigation, all four target views, calendar SOP and selected-day routing');
 // Simulated Supabase validates compare-and-swap, initial upload, independent changes and conflicts without credentials.
 run(`navigator.onLine=true;data.settings.supabaseUrl='https://test.example';data.settings.supabaseKey='public-test';let cloud=null,casReject=false;
 getClient=async()=>({auth:{getSession:async()=>({data:{session:{user:{id:'u1'}}}})},from:()=>{
