@@ -33,20 +33,20 @@ check("(()=>{let before=JSON.stringify(data);selected='2027-01-04';let markup=ca
 check("(()=>{calendarFilter='body';let grid=calendar().split('plan-cal-scroll')[1];let ok=grid.includes('自定义调休')&&!grid.includes('个人任务');calendarFilter='全部';return ok})()");
 run("data=preserveCalendarSnapshot;selected=today();calendarFilter='全部';");
 console.log('PASS: generated 2027 calendar, monthly quotas, weekly training, recovery, daily SOP, review, projects, edits and no duplicate data writes');
-// Unified navigation, real SOP card in calendar, and period switching preserve data.
+// Unified navigation, real SOP card in calendar, and simultaneous progress and period details preserve data.
 check("groups[0][1].join(',')==='calendar'&&groups[1][1].join(',')==='goals'");
 check("(()=>{let html=calendar();return html.includes('每日 SOP')&&html.includes('记录读书笔记')&&!html.includes('本月方向 ·')&&html.includes('今日状态与重点行动')})()");
-check("(()=>{selected='2027-01-04';goalPeriod='plan';let html=goals();return html.includes('总目标进度')&&html.includes('周目标')&&html.includes('月目标')&&html.includes('季度规划')&&html.includes('年度规划')&&html.includes('年度进度')})()");
+check("(()=>{selected='2027-01-04';let before=JSON.stringify(data),html=goals();return ['week','month','quarter','plan'].every(k=>html.includes('id=\"goal-progress-'+k+'\"')&&html.includes('id=\"goal-detail-'+k+'\"'))&&html.includes('年度总进度')&&html.includes('训练核销')&&html.includes('本月方向')&&html.includes('季度方向')&&html.includes('年度项目')&&!html.includes('data-action=\"goalPeriod\"')&&before===JSON.stringify(data)})()");
+check("goalAchievement([{value:5,target:10},{value:4,target:2},{value:0,target:0}])===75");
+check("goalAchievement([{value:0,target:0}])===null");
+check("goalAchievement([{value:0,target:10},{value:10,target:10}])===50");
+check("goalAchievement([{value:20,target:10},{value:4,target:2}])===100");
 await click({page:'goals'});check("page==='goals'");
-await click({action:'goalPeriod',value:'week'});check("goalPeriod==='week'&&goals().includes('训练核销')&&!goals().includes('本周执行日历')");
-await click({action:'goalPeriod',value:'month'});check("goalPeriod==='month'&&goals().includes('本月方向')&&goals().includes('本月关键项目')");
-await click({action:'goalPeriod',value:'quarter'});check("goals().includes('季度方向')");
-await click({action:'goalPeriod',value:'plan'});check("goals().includes('年度进度')");
-await click({action:'goDate',pageTo:'month',date:'2027-02-01'});check("page==='goals'&&goalPeriod==='month'&&selected==='2027-02-01'");
+await click({action:'goDate',pageTo:'month',date:'2027-02-01'});check("page==='goals'&&selected==='2027-02-01'&&goals().includes('2027-02-01 至 2027-02-28')");
 await click({action:'goDate',pageTo:'home',date:'2027-01-05'});check("page==='calendar'&&selected==='2027-01-05'&&calendar().includes('每日 SOP')");
 await click({action:'calendarDay',date:'2027-01-06'});check("selected==='2027-01-06'&&calendar().includes('身体 · 恢复')");
 run("selected=today();calendarAnchor=today()<'2027-01-01'?'2027-01-01':null;");await click({page:'goals'});await click({page:'calendar'});check("selected===today()&&page==='calendar'");
-console.log('PASS: unified navigation, all four target views, calendar SOP and selected-day routing');
+console.log('PASS: unified navigation, all four simultaneous progress sections and annual achievement, calendar SOP and selected-day routing');
 // Simulated Supabase validates compare-and-swap, initial upload, independent changes and conflicts without credentials.
 run(`navigator.onLine=true;data.settings.supabaseUrl='https://test.example';data.settings.supabaseKey='public-test';let cloud=null,casReject=false;
 getClient=async()=>({auth:{getSession:async()=>({data:{session:{user:{id:'u1'}}}})},from:()=>{
