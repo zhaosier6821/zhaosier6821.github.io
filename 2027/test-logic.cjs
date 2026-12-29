@@ -17,7 +17,23 @@ run("let countBefore=data.thoughts.length;removeRecord('thoughts','t')");check("
 run("let legacy=migration({...legacyDefaults,sopActiveDate:'2026-12-28',sop:legacyDefaults.sop.map(x=>({...x,done:true}))})");check("legacy.workouts.every(x=>x.example)&&legacy.posts.every(x=>x.example)");check("legacy.daily['2026-12-28'].legacyDone[3]===true");check("legacy.monthlyPlan.length===12");
 check("mergePayload({posts:[{id:'a',title:'old'}]},{posts:[{id:'a',title:'edited'},{id:'b'}]},{posts:[{id:'a',title:'old'},{id:'c'}]}).payload.posts.length===3");check("mergePayload({posts:[{id:'a',title:'old'}]},{posts:[{id:'a',title:'local'}]},{posts:[{id:'a',title:'remote'}]}).conflicts.length===1");check("mergePayload({posts:[{id:'a',title:'old'}]},{posts:[]},{posts:[{id:'a',title:'old'}]}).payload.posts.length===0");check("mergePayload({posts:[{id:'a',title:'old'}]},{posts:[{id:'a',title:'local'}]},{posts:[{id:'a',title:'remote'}]},'remote').payload.posts[0].title==='remote'");
 check("summaryText('周复盘',selected).includes('自媒体发布 1/2')");check("metrics(shift(today(),1),shift(today(),2)).posts===0");check("searchResults().length>0");check("snapshot('测试备份')");check("readStore(BACKUP,[]).length>0");
-run("for(let k of Object.keys(names)){openEdit(k);if(!document.querySelector('#view').innerHTML.includes('editForm'))throw Error(k);editing=null}");// Simulated Supabase validates compare-and-swap, initial upload, independent changes and conflicts without credentials.
+run("for(let k of Object.keys(names)){openEdit(k);if(!document.querySelector('#view').innerHTML.includes('editForm'))throw Error(k);editing=null}");// Derived calendar: every plan is generated from existing targets and logs, never from fake completed records.
+check("publishSlots('2027-01-01').length===6");check("publishSlots('2027-02-01').length===8");
+check("Array.from({length:12},(_,i)=>publishSlots('2027-'+String(i+1).padStart(2,'0')+'-01').length).reduce((a,b)=>a+b,0)===94");
+check("agendaForDay('2027-01-04').some(x=>x.title==='力量 A'&&x.kind==='body')");check("agendaForDay('2027-01-06').some(x=>x.title==='恢复')");
+check("agendaForDay('2027-01-09').some(x=>x.title==='攀岩')");check("agendaForDay('2027-01-10').some(x=>x.title==='周复盘 · 安排下周')");
+check("agendaForDay('2027-01-01').some(x=>x.title.includes('启动本月计划'))");check("agendaForDay('2027-03-31').some(x=>x.title==='季度研究档案')");
+check("agendaForDay('2027-01-07').some(x=>x.title==='阅读 20 页')");check("agendaForDay('2027-01-07').every(x=>!x.done)");
+run("let preserveCalendarSnapshot=clone(data);data.trainingOverrides['2027-01-04']={type:'恢复',detail:'自定义调休'};data.tasks.push({id:'manual-calendar',date:'2027-01-04',title:'个人任务',status:'待完成'});data.projects.push({id:'deadline',title:'项目截止',due:'2027-01-04',status:'待完成'});data.posts.push({id:'scheduled-calendar',title:'已经排期',status:'待发布',plannedDate:'2027-01-07'});");
+check("agendaForDay('2027-01-04').some(x=>x.title==='恢复'&&x.detail.includes('自定义调休'))");
+check("agendaForDay('2027-01-04').some(x=>x.id==='manual-calendar')&&agendaForDay('2027-01-04').some(x=>x.id==='deadline')");
+check("contentSchedule('2027-01-01').filter(x=>!x.phase).length===6");check("contentSchedule('2027-01-01').some(x=>x.id==='scheduled-calendar'&&x.date==='2027-01-07')");
+check("contentSchedule('2027-01-01').some(x=>x.id==='scheduled-calendar'&&x.date==='2027-01-05'&&x.phase==='production')");
+check("(()=>{let before=JSON.stringify(data);selected='2027-01-04';let markup=calendar();return markup.includes('个人任务')&&markup.includes('项目截止')&&markup.includes('本月计划发布 6 条')&&markup.includes('阅读 20 页')&&weekCalendar().includes('自定义调休')&&before===JSON.stringify(data)})()");
+check("(()=>{calendarFilter='body';let ok=calendar().includes('自定义调休')&&!calendar().includes('个人任务');calendarFilter='全部';return ok})()");
+run("data=preserveCalendarSnapshot;selected=today();calendarFilter='全部';");
+console.log('PASS: generated 2027 calendar, monthly quotas, weekly training, recovery, daily SOP, review, projects, edits and no duplicate data writes');
+// Simulated Supabase validates compare-and-swap, initial upload, independent changes and conflicts without credentials.
 run(`navigator.onLine=true;data.settings.supabaseUrl='https://test.example';data.settings.supabaseKey='public-test';let cloud=null,casReject=false;
 getClient=async()=>({auth:{getSession:async()=>({data:{session:{user:{id:'u1'}}}})},from:()=>{
 const q={};
@@ -35,3 +51,4 @@ await run("syncCloud(false,'remote')");check("!conflict&&data.tasks.find(x=>x.id
 run("data.tasks.push({id:'cas-task',title:'new task',date:selected});casReject=true");await run('syncCloud(false)');check("!cloud.payload.tasks.some(x=>x.id==='cas-task')&&data.tasks.some(x=>x.id==='cas-task')");
 console.log('PASS: simulated Supabase initial upload, independent merge, explicit conflict choice and CAS race');
 console.log('PASS: all 17 pages, 16 editors, actual dates, metrics, SOP, migration, drafts, restore, backup, stage filter, merge, reports');})().catch(e=>{console.error(e);process.exit(1)})
+
