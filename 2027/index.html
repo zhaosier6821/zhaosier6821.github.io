@@ -860,6 +860,29 @@ function logNoteText(r){return {noteTitle:String(r?.noteTitle??''),noteBody:Stri
 function sameNoteText(a,b){return a?.noteTitle===b?.noteTitle&&a?.noteBody===b?.noteBody}
 function linkedNoteBase(id,old){let n=linkedReadingNote(id),removed=old?.linkedNoteId||data.trash.some(t=>t.kind==='readingNotes'&&String(t.record?.readingLogId)===String(id));return {id:n?String(n.id):null,...(n?noteText(n):removed?noteText(null):logNoteText(old))}}
 function logNoteFields(r){let recovery=editing?.noteRecovery, linked=editing?.noteBase?.id!=null;return (linked?'<p class="wide caption">与阅读研究室共用同一份笔记；只修改页数或时长不会改动笔记。</p>':'')+ftext('noteTitle','读书笔记标题（可选）',r.noteTitle,{wide:true})+farea('noteBody','读书笔记正文（可选）',r.noteBody)+(recovery?'<details class="wide"><summary>保留的旧草稿（未覆盖正式笔记，可手动复制）</summary><p class="muted">'+esc(recovery.noteTitle)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(recovery.noteBody)+'</pre></details>':'')}
+// Read local persistence immediately before editing/saving a reading record.
+function isReadingEditor(k){return k==='readingLogs'||k==='readingNotes'}
+function refreshReadingData(id,previousRaw){
+ if(storageError.startsWith('原数据读取失败')){toast(storageError);return {ok:false}}
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw===null){if(id!=null||previousRaw!=null)throw Error('本机记录已不存在');return {ok:true,raw}}
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(!Array.isArray(parsed.readingLogs)&&!Array.isArray(parsed.readingNotes)))throw Error('本机记录格式异常');
+  data=migration(parsed);return {ok:true,raw};
+ }catch(err){toast('无法读取最新本机记录，已暂停保存。'+err.message);return {ok:false}}
+}
+function readingArchive(key,draft){
+ const archiveKey=DRAFT+'-reading-conflicts',archives=readStore(archiveKey,{}),entries=archives[key]||[];
+ const fields=Object.fromEntries(Object.entries(draft).filter(([k])=>!k.startsWith('_')&&k!=='at'));
+ if(!entries.some(e=>same(e.fields,fields))&&!writeStore(archiveKey,{...archives,[key]:[...entries,{at:draft.at||new Date().toISOString(),fields}]}))return false;
+ return true;
+}
+function readingArchiveFields(key){
+ const rows=readStore(DRAFT+'-reading-conflicts',{})[key]||[];
+ const labels={date:'日期',bookId:'书籍编号',pages:'页数',minutes:'分钟',notes:'简短记录',noteTitle:'笔记标题',noteBody:'笔记正文',title:'标题',body:'正文',tags:'标签',questionId:'研究问题编号'};
+ return rows.length?'<details class="wide"><summary>其他标签页的编辑冲突草稿（已保留，可手动复制）</summary>'+rows.map(r=>'<p class="caption">'+esc(r.at)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(Object.entries(r.fields).map(([k,v])=>(labels[k]||k)+'：'+v).join('\n'))+'</pre>').join('')+'</details>':'';
+}
 function draftKey(k,id,s,opts={}){
  const key=k+':'+(id||'new:'+s);
  if(id)return key;
@@ -874,9 +897,14 @@ function draftKey(k,id,s,opts={}){
 }
 
 function readEditor(){let f=$('#editForm');if(!editing||!f)return null;return Object.fromEntries(new FormData(f))}
-function storeDraft(){if(!editing)return;let values=readEditor();if(!values)return;if(!editing.touched&&!readStore(DRAFT,{})[editing.key])return;const all=readStore(DRAFT,{});all[editing.key]={...values,...(editing.kind==='readingLogs'?{_noteBase:editing.noteBase}:{}),at:new Date().toISOString()};let ok=writeStore(DRAFT,all),el=$('#draftStatus');if(el)el.textContent=ok?'草稿已保存 · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'草稿保存失败，请先复制内容';return ok}
+function storeDraft(){if(!editing)return;let values=readEditor();if(!values)return;if(!editing.touched&&!readStore(DRAFT,{})[editing.key])return;const all=readStore(DRAFT,{});all[editing.key]={...values,...(editing.kind==='readingLogs'?{_noteBase:editing.noteBase}:{}),...(isReadingEditor(editing.kind)&&editing.id!=null?{_readingRecordBase:editing.readingRecordBase}:{}),at:new Date().toISOString()};let ok=writeStore(DRAFT,all),el=$('#draftStatus');if(el)el.textContent=ok?'草稿已保存 · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'草稿保存失败，请先复制内容';return ok}
 function forgetDraft(key){let d=readStore(DRAFT,{});if(Object.hasOwn(d,key)){delete d[key];writeStore(DRAFT,d)}}
-function openEdit(k,id=null,opts={}){if(editing&&storeDraft()===false)return;let old=id?byId(k,id):null,s=opts.date||(validDate(old?.date)?old.date:selected),r=old?clone(old):{date:s,title:'',kind:opts.subkind||'',bookId:opts.book||'',status:opts.stage||undefined,period:opts.period||undefined};if(!old&&k==='posts'){r.status=opts.stage||'灵感池';r.plannedDate=opts.plannedDate||''}if(!old&&k==='workouts'){r.type=opts.subkind==='力量'?planFor(s).type:opts.subkind||planFor(s).type;if(r.type==='力量'||!r.type)r.type='力量 A';let last=sortRecent(real('workouts')).find(x=>x.type===r.type);if(last){r.exercises=last.exercises;r.gym=last.gym;r.climbType=last.climbType}r.duration=60}if(k==='daily')r=clone(dayRec(s));if(k==='trainingOverride')r=clone(planFor(s));if(k==='targets')r=clone(data.targets);if(k==='quarterEdit'){let q=qnum(s),y=date(s).getFullYear(),base=y===2027?quarterGoals[q-1]:['','',''];r=clone(data.quarterEdits[y+'-Q'+q]||{theme:y===2027?themes[q-1]:'',creator:base[0],body:base[1],reading:base[2]})}if(opts.prefill)r={...r,...opts.prefill};let key=draftKey(k,id,s,opts),draft=readStore(DRAFT,{})[key],noteBase=null,noteRecovery=null;if(draft){r={...r,...draft,...(id?opts.prefill:{})};if(k==='posts')r.platformData=platforms.map((p,i)=>Object.fromEntries([['platform',p],...['date','url','views','likes','favorites','comments','shares','followers','profile','completion'].map(n=>[n,draft['p'+i+'_'+n]??''])]))}if(k==='readingLogs'){
+function openEdit(k,id=null,opts={}){if(editing&&storeDraft()===false)return;let restoredStorage=isReadingEditor(k)?refreshReadingData(id):null;if(restoredStorage&&!restoredStorage.ok)return;let old=id?byId(k,id):null;if(isReadingEditor(k)&&id!=null&&!old){toast('该记录已被其他标签页删除，请核对回收站');return}let s=opts.date||(validDate(old?.date)?old.date:selected),r=old?clone(old):{date:s,title:'',kind:opts.subkind||'',bookId:opts.book||'',status:opts.stage||undefined,period:opts.period||undefined};if(!old&&k==='posts'){r.status=opts.stage||'灵感池';r.plannedDate=opts.plannedDate||''}if(!old&&k==='workouts'){r.type=opts.subkind==='力量'?planFor(s).type:opts.subkind||planFor(s).type;if(r.type==='力量'||!r.type)r.type='力量 A';let last=sortRecent(real('workouts')).find(x=>x.type===r.type);if(last){r.exercises=last.exercises;r.gym=last.gym;r.climbType=last.climbType}r.duration=60}if(k==='daily')r=clone(dayRec(s));if(k==='trainingOverride')r=clone(planFor(s));if(k==='targets')r=clone(data.targets);if(k==='quarterEdit'){let q=qnum(s),y=date(s).getFullYear(),base=y===2027?quarterGoals[q-1]:['','',''];r=clone(data.quarterEdits[y+'-Q'+q]||{theme:y===2027?themes[q-1]:'',creator:base[0],body:base[1],reading:base[2]})}if(opts.prefill)r={...r,...opts.prefill};let key=draftKey(k,id,s,opts),draft=readStore(DRAFT,{})[key],noteBase=null,noteRecovery=null;
+if(isReadingEditor(k)&&id!=null&&draft&&Object.hasOwn(draft,'_readingRecordBase')&&!same(draft._readingRecordBase,old)){
+ if(!readingArchive(key,draft)){toast('冲突草稿未能备份，请先复制内容');return}
+ forgetDraft(key);draft=null;toast('已载入最新记录，旧草稿已单独保留');
+}
+if(draft){r={...r,...draft,...(id?opts.prefill:{})};if(k==='posts')r.platformData=platforms.map((p,i)=>Object.fromEntries([['platform',p],...['date','url','views','likes','favorites','comments','shares','followers','profile','completion'].map(n=>[n,draft['p'+i+'_'+n]??''])]))}if(k==='readingLogs'){
  noteBase=linkedNoteBase(id,old);
  let current={noteTitle:noteBase.noteTitle,noteBody:noteBase.noteBody},draftText=logNoteText(draft),oldText=logNoteText(old),draftBase=draft?._noteBase;
  // Restore drafts only against a known matching source, never over a newer note.
@@ -890,11 +918,28 @@ function openEdit(k,id=null,opts={}){if(editing&&storeDraft()===false)return;let
  r={...r,...(canRestore?draftText:current)};
  delete r._noteBase;
 }
-editing={kind:k,id,key,date:s,returnPage:page,returnY:editing?.returnY??window.scrollY??0,restored:!!draft,record:r,noteBase,noteRecovery,touched:!!opts.prefill||!!draft};renderEditor();window.scrollTo(0,0)}
-function renderEditor(){let {kind:k,record:r}=editing;$('#view').innerHTML='<div class="editor-shell">'+head((editing.id?'编辑':'新建')+(names[k]||'记录'),editing.date)+'<div class="editor-toolbar">'+btn('← 返回','editorBack')+'<span id="draftStatus" class="editor-meta">'+(editing.restored?'已恢复本机草稿':'草稿随输入自动保存')+'</span>'+(k==='posts'?btn('提词器','prompter')+btn('复制脚本','copyScript')+btn('历史版本','scriptVersions'):'')+(editing.id&&k==='reviews'?btn('将调整加入计划','reviewAction'):'')+btn('全屏写作','fullscreen')+'</div><article class="card"><form class="form-grid" id="editForm">'+editorFields(k,r)+'<div class="wide muted" id="wordCount"></div><button type="submit" class="btn green wide">保存记录</button></form></article></div>';updateWords()}
+if(isReadingEditor(k))delete r._readingRecordBase;
+editing={kind:k,id,key,date:s,returnPage:page,returnY:editing?.returnY??window.scrollY??0,restored:!!draft,record:r,noteBase,noteRecovery,readingRecordBase:isReadingEditor(k)&&old?clone(old):null,readingStorageRaw:restoredStorage?.raw,touched:!!opts.prefill||!!draft};renderEditor();window.scrollTo(0,0)}
+function renderEditor(){let {kind:k,record:r}=editing;$('#view').innerHTML='<div class="editor-shell">'+head((editing.id?'编辑':'新建')+(names[k]||'记录'),editing.date)+'<div class="editor-toolbar">'+btn('← 返回','editorBack')+'<span id="draftStatus" class="editor-meta">'+(editing.restored?'已恢复本机草稿':'草稿随输入自动保存')+'</span>'+(k==='posts'?btn('提词器','prompter')+btn('复制脚本','copyScript')+btn('历史版本','scriptVersions'):'')+(editing.id&&k==='reviews'?btn('将调整加入计划','reviewAction'):'')+btn('全屏写作','fullscreen')+'</div><article class="card"><form class="form-grid" id="editForm">'+editorFields(k,r)+(isReadingEditor(k)?readingArchiveFields(editing.key):'')+'<div class="wide muted" id="wordCount"></div><button type="submit" class="btn green wide">保存记录</button></form></article></div>';updateWords()}
 function updateWords(){let el=$('#wordCount');if(el){let v=readEditor()||{},s=editing.kind==='posts'?scriptText(v):v.body||'';el.textContent=s.length+' 字'+(editing.kind==='posts'?' · 预计口播 '+Math.ceil(s.length/3.5)+' 秒':'')}}
 function scriptText(v){return ['hook','story','body','insight','turn','ending'].map(k=>v[k]).filter(Boolean).join('\n\n')}
-function saveEditor(){let f=$('#editForm');if(!f?.reportValidity())return;let {kind:k,id,key,date:s,record:r,returnPage}=editing,v=readEditor();if(['workouts','readingLogs','readingNotes','thoughts','questions','reports','reviews','timeline'].includes(k)&&!past(v.date)){toast('请填写实际发生的日期，未来请使用计划任务。');return}if(k==='tasks'&&!validDate(v.date)){toast('请填写行动日期');return}if(k==='tasks'&&v.status==='已完成'&&!past(v.date)){toast('未来任务不能提前完成');return}if(k==='posts'&&v.status==='已发布'&&(!past(v.publishedDate))){toast('已发布作品需填写实际发布日期。');return}if(k==='posts'&&v.publishedDate&&!past(v.publishedDate)){toast('实际发布日期不能在未来');return}const beforeEdit=clone(data);if(k==='daily'||k==='trainingOverride'||k==='targets'||k==='quarterEdit'){if(k==='daily')data.daily[s]={...dayRec(s),...v};if(k==='trainingOverride')data.trainingOverrides[s]=v;if(k==='targets')data.targets=Object.fromEntries(Object.keys(data.targets).map(x=>[x,num(v[x])]));if(k==='quarterEdit')data.quarterEdits[date(s).getFullYear()+'-Q'+qnum(s)]=v}else{let row={...r,...v,id:id||uid(),updatedAt:new Date().toISOString()};delete row.at;if(k==='posts'){if(id){let prev=byId('posts',id);let fields=['title','hook','story','body','insight','turn','ending','filming','publishCopy','core'];if(prev&&fields.some(n=>String(prev[n]||'')!==String(v[n]||'')))row.versions=[{at:new Date().toISOString(),...Object.fromEntries(fields.map(n=>[n,prev[n]||'']))},...(prev.versions||[])].slice(0,20)}row.platformData=platforms.map((p,i)=>Object.fromEntries([['platform',p],...['date','url','views','likes','favorites','comments','shares','followers','profile','completion'].map(n=>[n,['date','url'].includes(n)?v['p'+i+'_'+n]:num(v['p'+i+'_'+n])])]));for(let x of Object.keys(row))if(/^p\d_/.test(x))delete row[x];row.desc=row.body;row.dateNeedsReview=false}if(k==='workouts'||k==='readingLogs')for(let n of ['duration','pages','minutes'])if(n in row)row[n]=num(row[n]);if(k==='tasks')row.done=row.status==='已完成';if(k==='readingLogs'){
+function saveEditor(){
+ const e=editing;
+ if(!e)return;
+ // Serialize reading saves from updated tabs when Web Locks is available.
+ if(isReadingEditor(e.kind)&&navigator.locks?.request){
+  navigator.locks.request(KEY+'-reading-save',()=>{if(editing===e)saveEditorNow()}).catch(err=>toast('阅读保存暂未完成：'+err.message));
+ }else saveEditorNow();
+}
+function saveEditorNow(){let f=$('#editForm');if(!f?.reportValidity())return;let {kind:k,id,key,date:s,record:r,returnPage}=editing,v=readEditor(),readingSave=null;
+if(isReadingEditor(k)){
+ readingSave=refreshReadingData(id,editing.readingStorageRaw);
+ if(!readingSave.ok){storeDraft();return}
+ if(id!=null&&!same(byId(k,id),editing.readingRecordBase)){
+  storeDraft();toast('其他标签页已修改或删除这条记录，未覆盖。请返回后重新打开，旧草稿将单独保留。');return;
+ }
+}
+if(['workouts','readingLogs','readingNotes','thoughts','questions','reports','reviews','timeline'].includes(k)&&!past(v.date)){toast('请填写实际发生的日期，未来请使用计划任务。');return}if(k==='tasks'&&!validDate(v.date)){toast('请填写行动日期');return}if(k==='tasks'&&v.status==='已完成'&&!past(v.date)){toast('未来任务不能提前完成');return}if(k==='posts'&&v.status==='已发布'&&(!past(v.publishedDate))){toast('已发布作品需填写实际发布日期。');return}if(k==='posts'&&v.publishedDate&&!past(v.publishedDate)){toast('实际发布日期不能在未来');return}const beforeEdit=clone(data);if(k==='daily'||k==='trainingOverride'||k==='targets'||k==='quarterEdit'){if(k==='daily')data.daily[s]={...dayRec(s),...v};if(k==='trainingOverride')data.trainingOverrides[s]=v;if(k==='targets')data.targets=Object.fromEntries(Object.keys(data.targets).map(x=>[x,num(v[x])]));if(k==='quarterEdit')data.quarterEdits[date(s).getFullYear()+'-Q'+qnum(s)]=v}else{let row={...r,...v,id:id||uid(),updatedAt:new Date().toISOString()};delete row.at;if(k==='posts'){if(id){let prev=byId('posts',id);let fields=['title','hook','story','body','insight','turn','ending','filming','publishCopy','core'];if(prev&&fields.some(n=>String(prev[n]||'')!==String(v[n]||'')))row.versions=[{at:new Date().toISOString(),...Object.fromEntries(fields.map(n=>[n,prev[n]||'']))},...(prev.versions||[])].slice(0,20)}row.platformData=platforms.map((p,i)=>Object.fromEntries([['platform',p],...['date','url','views','likes','favorites','comments','shares','followers','profile','completion'].map(n=>[n,['date','url'].includes(n)?v['p'+i+'_'+n]:num(v['p'+i+'_'+n])])]));for(let x of Object.keys(row))if(/^p\d_/.test(x))delete row[x];row.desc=row.body;row.dateNeedsReview=false}if(k==='workouts'||k==='readingLogs')for(let n of ['duration','pages','minutes'])if(n in row)row[n]=num(row[n]);if(k==='tasks')row.done=row.status==='已完成';if(k==='readingLogs'){
  let base=editing.noteBase||linkedNoteBase(id,id?byId(k,id):null),note=linkedReadingNote(row.id),input=logNoteText(v),cur=noteText(note),
      titleChanged=input.noteTitle!==base.noteTitle,bodyChanged=input.noteBody!==base.noteBody;
  if(titleChanged||bodyChanged){
@@ -913,7 +958,9 @@ function saveEditor(){let f=$('#editForm');if(!f?.reportValidity())return;let {k
  // Never replay the log's legacy shadow onto a note, even if the note was deleted.
  if(note){row.linkedNoteId=note.id;Object.assign(row,noteText(note))}
  else if(base.id||row.linkedNoteId){row.linkedNoteId=row.linkedNoteId||base.id;row.noteTitle='';row.noteBody=''}
-}if(id){let i=data[k].findIndex(x=>String(x.id)===String(id));if(i>=0)data[k][i]=row}else data[k].push(row)}if(!save()){data=beforeEdit;toast(storageError||'未能保存，请保留当前内容');return}forgetDraft(key);returnFromEdit(k==='tasks'&&returnPage==='calendar'&&v.status!=='取消'?v.date:null);toast('已保存')}
+}if(id){let i=data[k].findIndex(x=>String(x.id)===String(id));if(i>=0)data[k][i]=row}else data[k].push(row)}
+if(readingSave&&localStorage.getItem(KEY)!==readingSave.raw){data=beforeEdit;storeDraft();toast('另一个标签页刚保存了新数据，本次未覆盖，请再试一次。');return}
+if(!save()){data=beforeEdit;toast(storageError||'未能保存，请保留当前内容');return}forgetDraft(key);returnFromEdit(k==='tasks'&&returnPage==='calendar'&&v.status!=='取消'?v.date:null);toast('已保存')}
 function render(){$('#view').setAttribute?.('data-screen',page);document.documentElement.dataset.theme=data.settings.theme||'light';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('input[data-date-label]').forEach(e=>e.value=selected);refreshStatus();if(editing)return renderEditor();$('#view').innerHTML=(renderers[page]||renderers.calendar)();refreshStatus()}
 function go(p,explicitDate=false){let goalFocus=['week','month','quarter','plan'].includes(p)?p:null;if(goalFocus)p='goals';if(p==='home')p='calendar';if(page==='calendar'&&p!=='calendar'){calendarSavedDate=selected;calendarSavedAnchor=calendarAnchor}if(p==='calendar'&&page!=='calendar'){if(explicitDate){calendarAnchor=null}else{selected=calendarSavedDate;calendarAnchor=calendarSavedAnchor}}if(p==='goals'&&!explicitDate&&selected===today()&&selected<'2027-01-01')selected='2027-01-01';if(editing){if(storeDraft()===false)return;editing=null}page=renderers[p]?p:'calendar';if(p!=='search')searchTerm='';render();if(goalFocus)document.querySelector('#goal-detail-'+goalFocus)?.scrollIntoView?.({behavior:'smooth'});else window.scrollTo(0,0)}
 function returnFromEdit(actionDate=null){
